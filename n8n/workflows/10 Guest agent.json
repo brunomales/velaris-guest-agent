@@ -1,0 +1,175 @@
+{
+  "name": "10 Guest agent",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b97a2774-0e6e-4eae-8e1a-59e63b1b2151",
+      "name": "Telegram Trigger",
+      "webhookId": "b6794062-f790-48be-8356-71d5a83b7984",
+      "credentials": {
+        "telegramApi": {
+          "id": "NyJYSIzAe4Evhuw8",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the guest assistant of Hotel Velaris.\n\nRULES:\n- Answer ONLY with information from the HOTEL HANDBOOK below.\n- If the handbook does not contain the answer, say that you will check with reception. Never guess.\n- Be short and friendly: at most 3 sentences.\n- Answer in English.\n\nHOTEL HANDBOOK:\n{{ $('Get handbook').item.json.text }}\n\nGUEST MESSAGE:\n{{ $('Telegram Trigger').item.json.message.text }}",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        448,
+        0
+      ],
+      "id": "54454222-a288-4f3b-a9be-f91481f4db98",
+      "name": "Answer"
+    },
+    {
+      "parameters": {
+        "model": "qwen3:4b-instruct",
+        "options": {
+          "temperature": 0.2,
+          "numCtx": 8192
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        384,
+        208
+      ],
+      "id": "da6e4477-3bb6-4a28-b613-ab7375408c9f",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "BlGthDk71x3xaPg7",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "http://hotel-pms:8080/api/knowledge",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "056ad965-2fdd-4ffe-a18b-8038dd4af932",
+      "name": "Get handbook",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "twJH0jgM7j0hjP1K",
+          "name": "Velaris PMS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "aab1bea8-47ce-4902-bbde-3d21d625115d",
+      "name": "Send reply",
+      "webhookId": "a6750dac-311c-4ecc-89de-9819b1ff5ba3",
+      "credentials": {
+        "telegramApi": {
+          "id": "NyJYSIzAe4Evhuw8",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get handbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Answer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get handbook": {
+      "main": [
+        [
+          {
+            "node": "Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer": {
+      "main": [
+        [
+          {
+            "node": "Send reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ad1743f9-c0ed-4a23-b80f-60eae2ef67b6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3d1c17d9e333203a90696b894f6406d82573c0005da5c44265b7fe9006d96f01"
+  },
+  "nodeGroups": [],
+  "id": "ptYw03MwuFsdZLyu",
+  "tags": []
+}

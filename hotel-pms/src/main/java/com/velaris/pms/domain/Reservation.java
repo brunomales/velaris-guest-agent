@@ -71,4 +71,9 @@ public class Reservation {
     public boolean isBreakfastIncluded() { return breakfastIncluded; }
     public LocalTime getCheckoutTime() { return checkoutTime; }
     public String getNotes() { return notes; }
+
+    /** Used only when staff approve a late check-out request. */
+    public void changeCheckoutTime(LocalTime newCheckoutTime) {
+        this.checkoutTime = newCheckoutTime;
+    }
 }

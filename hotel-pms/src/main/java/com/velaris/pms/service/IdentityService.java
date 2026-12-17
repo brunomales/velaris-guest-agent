@@ -19,12 +19,23 @@ import com.velaris.pms.repository.ReservationRepository;
 public class IdentityService {
 
     private final ReservationRepository reservations;
+    private final AuditService audit;
 
-    public IdentityService(ReservationRepository reservations) {
+    public IdentityService(ReservationRepository reservations, AuditService audit) {
         this.reservations = reservations;
+        this.audit = audit;
     }
 
     public VerificationResult verify(String roomNumber, String reservationId, String lastName) {
+        VerificationResult result = check(roomNumber, reservationId, lastName);
+        // The typed last name is not logged; the room / reservation ID is enough to investigate.
+        audit.record(AuditService.AGENT, "VERIFY_IDENTITY", result.reservationId(), null,
+                result.verified() ? "SUCCESS" : "FAILED",
+                "roomNumber=" + roomNumber + ", reservationId=" + reservationId);
+        return result;
+    }
+
+    private VerificationResult check(String roomNumber, String reservationId, String lastName) {
         if (isBlank(lastName)) {
             return VerificationResult.failed();
         }

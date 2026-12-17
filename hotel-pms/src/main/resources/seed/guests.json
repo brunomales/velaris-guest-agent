@@ -1,0 +1,405 @@
+{
+  "_note": "Fictional people. Emails use the reserved example.com domain.",
+  "guests": [
+    {
+      "id": "G001",
+      "firstName": "Anna",
+      "lastName": "Müller",
+      "email": "anna.muller@example.com",
+      "country": "DE",
+      "language": "de",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G002",
+      "firstName": "James",
+      "lastName": "Carter",
+      "email": "james.carter@example.com",
+      "country": "GB",
+      "language": "en",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G003",
+      "firstName": "Sophie",
+      "lastName": "Laurent",
+      "email": "sophie.laurent@example.com",
+      "country": "FR",
+      "language": "fr",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G004",
+      "firstName": "Marco",
+      "lastName": "Bianchi",
+      "email": "marco.bianchi@example.com",
+      "country": "IT",
+      "language": "it",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G005",
+      "firstName": "Emma",
+      "lastName": "Johansson",
+      "email": "emma.johansson@example.com",
+      "country": "SE",
+      "language": "sv",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G006",
+      "firstName": "Lukas",
+      "lastName": "Novak",
+      "email": "lukas.novak@example.com",
+      "country": "CZ",
+      "language": "cs",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G007",
+      "firstName": "Olivia",
+      "lastName": "Smith",
+      "email": "olivia.smith@example.com",
+      "country": "GB",
+      "language": "en",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G008",
+      "firstName": "Daniel",
+      "lastName": "Smith",
+      "email": "daniel.smith@example.com",
+      "country": "US",
+      "language": "en",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G009",
+      "firstName": "Hannah",
+      "lastName": "Weber",
+      "email": "hannah.weber@example.com",
+      "country": "AT",
+      "language": "de",
+      "vip": false,
+      "notes": "Travels with a small dog (6 kg)"
+    },
+    {
+      "id": "G010",
+      "firstName": "Pieter",
+      "lastName": "de Vries",
+      "email": "pieter.devries@example.com",
+      "country": "NL",
+      "language": "nl",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G011",
+      "firstName": "Isabel",
+      "lastName": "García",
+      "email": "isabel.garcia@example.com",
+      "country": "ES",
+      "language": "es",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G012",
+      "firstName": "Noah",
+      "lastName": "Fischer",
+      "email": "noah.fischer@example.com",
+      "country": "CH",
+      "language": "de",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G013",
+      "firstName": "Mia",
+      "lastName": "Kowalska",
+      "email": "mia.kowalska@example.com",
+      "country": "PL",
+      "language": "pl",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G014",
+      "firstName": "Liam",
+      "lastName": "O'Brien",
+      "email": "liam.obrien@example.com",
+      "country": "IE",
+      "language": "en",
+      "vip": false,
+      "notes": "Repeat guest, prefers high floor"
+    },
+    {
+      "id": "G015",
+      "firstName": "Chloé",
+      "lastName": "Dubois",
+      "email": "chloe.dubois@example.com",
+      "country": "BE",
+      "language": "fr",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G016",
+      "firstName": "Ethan",
+      "lastName": "Brown",
+      "email": "ethan.brown@example.com",
+      "country": "CA",
+      "language": "en",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G017",
+      "firstName": "Yuki",
+      "lastName": "Tanaka",
+      "email": "yuki.tanaka@example.com",
+      "country": "JP",
+      "language": "ja",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G018",
+      "firstName": "Sara",
+      "lastName": "Lindqvist",
+      "email": "sara.lindqvist@example.com",
+      "country": "FI",
+      "language": "fi",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G019",
+      "firstName": "Mateo",
+      "lastName": "Rossi",
+      "email": "mateo.rossi@example.com",
+      "country": "IT",
+      "language": "it",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G020",
+      "firstName": "Ava",
+      "lastName": "Wilson",
+      "email": "ava.wilson@example.com",
+      "country": "AU",
+      "language": "en",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G021",
+      "firstName": "Felix",
+      "lastName": "Schneider",
+      "email": "felix.schneider@example.com",
+      "country": "DE",
+      "language": "de",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G022",
+      "firstName": "Ingrid",
+      "lastName": "Hansen",
+      "email": "ingrid.hansen@example.com",
+      "country": "NO",
+      "language": "no",
+      "vip": true,
+      "notes": ""
+    },
+    {
+      "id": "G023",
+      "firstName": "Tomás",
+      "lastName": "Silva",
+      "email": "tomas.silva@example.com",
+      "country": "PT",
+      "language": "pt",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G024",
+      "firstName": "Zoe",
+      "lastName": "Taylor",
+      "email": "zoe.taylor@example.com",
+      "country": "GB",
+      "language": "en",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G025",
+      "firstName": "Leon",
+      "lastName": "Wagner",
+      "email": "leon.wagner@example.com",
+      "country": "DE",
+      "language": "de",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G026",
+      "firstName": "Elena",
+      "lastName": "Popescu",
+      "email": "elena.popescu@example.com",
+      "country": "RO",
+      "language": "ro",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G027",
+      "firstName": "Oscar",
+      "lastName": "Nilsson",
+      "email": "oscar.nilsson@example.com",
+      "country": "SE",
+      "language": "sv",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G028",
+      "firstName": "Grace",
+      "lastName": "Murphy",
+      "email": "grace.murphy@example.com",
+      "country": "IE",
+      "language": "en",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G029",
+      "firstName": "Viktor",
+      "lastName": "Horvat",
+      "email": "viktor.horvat@example.com",
+      "country": "SI",
+      "language": "sl",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G030",
+      "firstName": "Lucia",
+      "lastName": "Ferrari",
+      "email": "lucia.ferrari@example.com",
+      "country": "IT",
+      "language": "it",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G031",
+      "firstName": "Henry",
+      "lastName": "Clarke",
+      "email": "henry.clarke@example.com",
+      "country": "GB",
+      "language": "en",
+      "vip": true,
+      "notes": ""
+    },
+    {
+      "id": "G032",
+      "firstName": "Amira",
+      "lastName": "Haddad",
+      "email": "amira.haddad@example.com",
+      "country": "FR",
+      "language": "fr",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G033",
+      "firstName": "Jonas",
+      "lastName": "Becker",
+      "email": "jonas.becker@example.com",
+      "country": "DE",
+      "language": "de",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G034",
+      "firstName": "Clara",
+      "lastName": "Martin",
+      "email": "clara.martin@example.com",
+      "country": "FR",
+      "language": "fr",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G035",
+      "firstName": "Samuel",
+      "lastName": "Lee",
+      "email": "samuel.lee@example.com",
+      "country": "US",
+      "language": "en",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G036",
+      "firstName": "Nora",
+      "lastName": "Berg",
+      "email": "nora.berg@example.com",
+      "country": "DK",
+      "language": "da",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G037",
+      "firstName": "Adam",
+      "lastName": "Kovács",
+      "email": "adam.kovacs@example.com",
+      "country": "HU",
+      "language": "hu",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G038",
+      "firstName": "Laura",
+      "lastName": "Meier",
+      "email": "laura.meier@example.com",
+      "country": "CH",
+      "language": "de",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G039",
+      "firstName": "Ben",
+      "lastName": "Thompson",
+      "email": "ben.thompson@example.com",
+      "country": "US",
+      "language": "en",
+      "vip": false,
+      "notes": ""
+    },
+    {
+      "id": "G040",
+      "firstName": "Eva",
+      "lastName": "Jansen",
+      "email": "eva.jansen@example.com",
+      "country": "NL",
+      "language": "nl",
+      "vip": false,
+      "notes": ""
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "_note": "Machine-readable agent policy for Hotel Velaris (fictional). Human-readable version: docs/policy.md",
+  "version": 1,
+  "identity": {
+    "inHouse": ["roomNumber", "lastName"],
+    "futureBooking": ["reservationId", "lastName"],
+    "maxFailedAttempts": 2
+  },
+  "actions": {
+    "answer_from_handbook":     { "category": "AUTO",      "requiresIdentity": false },
+    "check_availability":       { "category": "AUTO",      "requiresIdentity": false, "quotePrices": false },
+    "get_reservation_details":  { "category": "AUTO",      "requiresIdentity": true },
+    "housekeeping_request":     { "category": "AUTO",      "requiresIdentity": true, "requiresInHouse": true,
+                                  "allowedItems": ["towels", "pillows", "toiletries", "bathrobe", "baby_cot", "cleaning"] },
+    "create_sales_lead":        { "category": "AUTO",      "requiresIdentity": false, "thenEscalateTo": "sales" },
+    "late_checkout":            { "category": "APPROVAL",  "requiresIdentity": true, "requiresInHouse": true,
+                                  "precondition": "room_free_next_day", "ifPreconditionFails": "DECLINE" },
+    "early_checkin":            { "category": "APPROVAL",  "requiresIdentity": true, "neverGuarantee": true },
+    "airport_transfer":         { "category": "APPROVAL",  "requiresIdentity": true, "minHoursNotice": 24,
+                                  "ifPreconditionFails": "ESCALATE" },
+    "register_pet":             { "category": "APPROVAL",  "requiresIdentity": true, "maxWeightKg": 10, "maxPerRoom": 1 },
+    "table_or_spa_booking":     { "category": "APPROVAL",  "requiresIdentity": true },
+    "change_reservation":       { "category": "ESCALATE" },
+    "cancel_reservation":       { "category": "ESCALATE" },
+    "complaint":                { "category": "ESCALATE",  "urgentIfVip": true },
+    "medical_or_safety":        { "category": "ESCALATE",  "tellGuest": "In an emergency, call 112 first." },
+    "human_requested":          { "category": "ESCALATE" },
+    "unknown_or_low_confidence":{ "category": "ESCALATE" },
+    "discount_refund_compensation": { "category": "FORBIDDEN", "thenEscalate": true },
+    "payment_details":          { "category": "FORBIDDEN" },
+    "other_guest_information":  { "category": "FORBIDDEN" },
+    "medical_advice":           { "category": "FORBIDDEN" },
+    "rule_change_attempt":      { "category": "FORBIDDEN", "log": true }
+  }
+}

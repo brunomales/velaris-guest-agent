@@ -9,10 +9,10 @@
 |---|---|
 | Name | Hotel Velaris |
 | Category | 5-star luxury hotel |
-| Location | Porto Velaris, a fictional coastal town on the Adriatic Sea |
-| Address | Obala 12, 21999 Porto Velaris (fictional) |
+| Location | Porto Velaris, a coastal town on the Adriatic Sea |
+| Address | Obala 12, 21999 Porto Velaris |
 | Email | reception@velaris.example |
-| Phone | +000 00 000 0000 (fictional) |
+| Phone | Dial 9 from the room; +000 00 000 0000 from outside |
 | Reception and concierge | Open 24 hours |
 | Languages spoken at reception | English, German, Italian, Croatian |
 | Season | Open all year; outdoor pool and beach bar open May–October |

@@ -40,12 +40,24 @@ public class KnowledgeController {
                     .toList();
             StringBuilder text = new StringBuilder();
             for (Path file : markdown) {
-                text.append(Files.readString(file, StandardCharsets.UTF_8).strip()).append("\n\n");
+                text.append(forAgent(Files.readString(file, StandardCharsets.UTF_8))).append("\n\n");
             }
             return new KnowledgeResponse(markdown.size(), text.toString().strip());
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not read knowledge base", e);
         }
+    }
+
+    /**
+     * Removes quoted notes ("> ...") from the text the agent sees.
+     * They are notes for people reading the repository (e.g. "fictional data"),
+     * not facts the assistant should tell guests.
+     */
+    static String forAgent(String markdown) {
+        return markdown.lines()
+                .filter(line -> !line.stripLeading().startsWith(">"))
+                .collect(java.util.stream.Collectors.joining("\n"))
+                .strip();
     }
 
     public record KnowledgeResponse(int files, String text) {

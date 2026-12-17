@@ -25,5 +25,14 @@ services:
     depends_on:
       - n8n
 
+  hotel-pms:
+    build: ./hotel-pms
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      - PMS_API_KEY=${PMS_API_KEY}
+      - TZ=Europe/Zagreb
+
 volumes:
   n8n_data:

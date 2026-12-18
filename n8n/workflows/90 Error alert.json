@@ -1,0 +1,57 @@
+{
+  "name": "90 Error alert",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "296e0713-6fca-432f-a5ba-4488c4aaf6f5",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "chatId": "-5509702711",
+        "text": "=Workflow error in \"{{ $json.workflow.name }}\"\nNode: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\nExecution: {{ $json.execution.id }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "033d4737-54dd-4473-9034-3efd3771b11d",
+      "name": "Alert staff",
+      "webhookId": "36adf371-4790-404a-a895-704d3ee09bca",
+      "credentials": {
+        "telegramApi": {
+          "id": "NyJYSIzAe4Evhuw8",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Alert staff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

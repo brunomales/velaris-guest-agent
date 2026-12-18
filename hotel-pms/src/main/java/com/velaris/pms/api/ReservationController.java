@@ -1,5 +1,8 @@
 package com.velaris.pms.api;
 
+import java.time.Clock;
+import java.time.LocalDate;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,16 +23,19 @@ public class ReservationController {
 
     private final ReservationRepository reservations;
     private final LateCheckoutService lateCheckoutService;
+    private final Clock clock;
 
-    public ReservationController(ReservationRepository reservations, LateCheckoutService lateCheckoutService) {
+    public ReservationController(ReservationRepository reservations, LateCheckoutService lateCheckoutService,
+                                 Clock clock) {
         this.reservations = reservations;
         this.lateCheckoutService = lateCheckoutService;
+        this.clock = clock;
     }
 
     /** GET /api/reservations/R001 */
     @GetMapping("/api/reservations/{id}")
     public ReservationView get(@PathVariable String id) {
-        return ReservationView.from(find(id));
+        return ReservationView.from(find(id), LocalDate.now(clock));
     }
 
     /** GET /api/reservations/R001/late-checkout-check */

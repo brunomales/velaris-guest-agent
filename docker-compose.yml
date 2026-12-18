@@ -33,9 +33,11 @@ services:
     environment:
       - PMS_API_KEY=${PMS_API_KEY}
       - KNOWLEDGE_DIR=/app/knowledge-base
+      - POLICY_FILE=/app/policy/policy.json
       - TZ=Europe/Zagreb
     volumes:
       - ./knowledge-base:/app/knowledge-base:ro
+      - ./policy:/app/policy:ro
 
 volumes:
   n8n_data:

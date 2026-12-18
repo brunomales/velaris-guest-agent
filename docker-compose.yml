@@ -39,5 +39,17 @@ services:
       - ./knowledge-base:/app/knowledge-base:ro
       - ./policy:/app/policy:ro
 
+  tests:
+    image: node:22-alpine
+    profiles: ["tests"]
+    working_dir: /tests
+    volumes:
+      - ./tests:/tests
+    environment:
+      - TEST_KEY=${TEST_KEY}
+      - LABEL=${LABEL:-unlabeled}
+      - N8N_URL=http://n8n:5678/webhook/velaris-test
+    command: node run.js
+
 volumes:
   n8n_data:

@@ -10,6 +10,10 @@ const PMS_HEALTH = process.env.PMS_HEALTH || 'http://hotel-pms:8080/actuator/hea
 const KEY = process.env.TEST_KEY;
 const LABEL = (process.env.LABEL || 'unlabeled').replace(/[^\w.-]/g, '_');
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',').map(s => s.trim()) : null;
+// Free cloud plans limit requests and tokens per minute. Pauses keep the run under those limits.
+// The pauses are not counted in the measured reply times.
+const PAUSE_MS = Number(process.env.PAUSE_MS || 0);                // after every message
+const ANSWER_PAUSE_MS = Number(process.env.ANSWER_PAUSE_MS || 0);  // extra, after a written answer (large prompt)
 
 if (!KEY) { console.error('TEST_KEY is missing. Add it to .env (see .env.example).'); process.exit(1); }
 
@@ -68,7 +72,7 @@ function check(exp, b) {
 
 (async () => {
   await waitForPms();
-  console.log(`Run ${runId} | label ${LABEL} | ${cases.length} cases\n`);
+  console.log(`Run ${runId} | label ${LABEL} | ${cases.length} cases | pauses ${PAUSE_MS}/${ANSWER_PAUSE_MS} ms\n`);
   const results = [];
   for (const c of cases) {
     const chatId = `test-${runId}-${c.id}`;
@@ -77,6 +81,8 @@ function check(exp, b) {
       const { ms, body } = await send(chatId, turn.text);
       const fails = check(turn.expect, body);
       turns.push({ text: turn.text, expect: turn.expect, ms, fails, got: body });
+      const answered = ['ANSWER_HANDBOOK', 'ANSWER_RESERVATION'].includes(body.decision);
+      await sleep(PAUSE_MS + (answered ? ANSWER_PAUSE_MS : 0));
       console.log(`${fails.length ? 'FAIL' : 'ok  '} ${c.id} ${String(turn.text).slice(0, 55).padEnd(55)} ${(ms / 1000).toFixed(1).padStart(5)} s  ${fails.join('; ')}`);
     }
     results.push({ id: c.id, category: c.category, title: c.title, passed: turns.every(t => !t.fails.length), turns });

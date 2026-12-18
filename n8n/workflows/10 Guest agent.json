@@ -12,12 +12,12 @@
       "type": "n8n-nodes-base.telegramTrigger",
       "typeVersion": 1.5,
       "position": [
-        -1536,
-        -64
+        -1376,
+        32
       ],
-      "id": "8256b2b8-e9d3-4ca3-b90e-2802b32d73db",
+      "id": "d7878bd5-7c4b-44f4-a32e-577749f03e9c",
       "name": "Telegram Trigger",
-      "webhookId": "b831e7d5-3263-474d-b226-8410716ddd1e",
+      "webhookId": "d871fb9f-3d7e-47ed-bbf5-1b86225e737e",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -27,15 +27,15 @@
     },
     {
       "parameters": {
-        "jsCode": "// 3.1 Normalize: one simple shape for every kind of Telegram update.\n// kind: reset | message | staff_click\nconst STAFF_CHAT_ID = -5509702711;   // Telegram group \"Velaris Reception\"\nconst u = $('Telegram Trigger').first().json;\n\nif (u.callback_query) {\n  const cq = u.callback_query;\n  const [action, requestId] = String(cq.data || '').split(':');\n  return [{ json: {\n    kind: 'staff_click',\n    routeIndex: 2,\n    fromStaffGroup: cq.message && cq.message.chat.id === STAFF_CHAT_ID,\n    callbackId: cq.id,\n    action,                                   // approve | reject\n    requestId: Number(requestId),\n    staff: cq.from.username || cq.from.first_name || 'staff',\n    staffChatId: cq.message ? cq.message.chat.id : null,\n    staffMessageId: cq.message ? cq.message.message_id : null,\n    staffMessageText: cq.message ? cq.message.text : ''\n  }}];\n}\n\nconst m = u.message || {};\nconst MAX_LENGTH = 1000;                         // protects the model's context window\nconst text = (m.text || '').trim().slice(0, MAX_LENGTH);\nconst isReset = /^\\/(reset|start)\\b/i.test(text);\nconst noText = !text;                            // photo, sticker, voice message...\nreturn [{ json: {\n  kind: isReset ? 'reset' : (noText ? 'no_text' : 'message'),\n  routeIndex: isReset ? 0 : (noText ? 3 : 1),\n  conversationId: 'tg-' + (m.chat ? m.chat.id : 'unknown'),\n  chatId: m.chat ? m.chat.id : null,\n  messageId: m.message_id,     // unique per message: used as idempotency key for actions\n  text,\n  isReset\n}}];"
+        "jsCode": "// 3.1 Normalize: one simple shape for every kind of Telegram update.\n// kind: reset | message | staff_click\nconst STAFF_CHAT_ID = -5509702711;   // Telegram group \"Velaris Reception\"\nconst u = $('Telegram Trigger').first().json;\n\nif (u.callback_query) {\n  const cq = u.callback_query;\n  const [action, requestId] = String(cq.data || '').split(':');\n  return [{ json: {\n    kind: 'staff_click',\n    routeIndex: 2,\n    fromStaffGroup: cq.message && cq.message.chat.id === STAFF_CHAT_ID,\n    callbackId: cq.id,\n    action,                                   // approve | reject\n    requestId: Number(requestId),\n    staff: cq.from.username || cq.from.first_name || 'staff',\n    staffChatId: cq.message ? cq.message.chat.id : null,\n    staffMessageId: cq.message ? cq.message.message_id : null,\n    staffMessageText: cq.message ? cq.message.text : ''\n  }}];\n}\n\nconst m = u.message || {};\nconst MAX_LENGTH = 1000;                         // protects the model's context window\nconst text = (m.text || '').trim().slice(0, MAX_LENGTH);\nconst isReset = /^\\/(reset|start)\\b/i.test(text);\nconst noText = !text;\nif (isReset && m.chat) {                         // /reset also forgets a request waiting for identity\n  const sd = $getWorkflowStaticData('global');\n  if (sd.pending) delete sd.pending['tg-' + m.chat.id];\n}                            // photo, sticker, voice message...\nreturn [{ json: {\n  kind: isReset ? 'reset' : (noText ? 'no_text' : 'message'),\n  routeIndex: isReset ? 0 : (noText ? 3 : 1),\n  conversationId: 'tg-' + (m.chat ? m.chat.id : 'unknown'),\n  chatId: m.chat ? m.chat.id : null,\n  messageId: m.message_id,     // unique per message: used as idempotency key for actions\n  text,\n  isReset\n}}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1328,
-        -64
+        -1168,
+        32
       ],
-      "id": "3c748d98-3749-4688-9f30-209f8f439b81",
+      "id": "699540c9-b7b0-466b-8f95-da16831fa452",
       "name": "Normalize"
     },
     {
@@ -46,10 +46,10 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        -1136,
-        -64
+        -976,
+        32
       ],
-      "id": "8f1a5081-c99a-46cb-b708-75435d887c75",
+      "id": "dfa20189-f87b-4c0f-be53-50c3ef7e87c6",
       "name": "Kind"
     },
     {
@@ -65,10 +65,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        -912,
-        -368
+        -752,
+        -272
       ],
-      "id": "b2c93e39-e62b-4366-8ee8-ab4061017ce9",
+      "id": "2431352c-7656-460e-8ff8-ac0b8b311ce0",
       "name": "Reset session",
       "retryOnFail": true,
       "maxTries": 3,
@@ -98,10 +98,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -688,
-        -368
+        -528,
+        -272
       ],
-      "id": "a21fa533-e4d4-4d58-8e2a-edc1338cd4ab",
+      "id": "7371b17d-ce5f-4f01-9225-284e6be05602",
       "name": "Reset reply"
     },
     {
@@ -116,10 +116,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        -912,
-        -16
+        -752,
+        80
       ],
-      "id": "fe00e89f-89ef-49de-b57f-d4f0e2af153d",
+      "id": "0e18b114-e7f4-4255-8281-dfb4591aaf68",
       "name": "Triage",
       "retryOnFail": true,
       "maxTries": 3,
@@ -137,10 +137,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
       "typeVersion": 1,
       "position": [
-        -976,
-        176
+        -816,
+        272
       ],
-      "id": "424556aa-f27b-4a21-a5eb-bb9c1622ebea",
+      "id": "33df0154-4353-4e65-bf54-bff0b7b90ef7",
       "name": "Triage model",
       "credentials": {
         "ollamaApi": {
@@ -151,15 +151,15 @@
     },
     {
       "parameters": {
-        "jsCode": "// Parse the triage model's JSON. Broken JSON -> \"unclear\" (safe default).\nconst text = $('Normalize').first().json.text;\nconst raw = $input.first().json.text || '';\nconst INTENTS = ['hotel_question','greeting','housekeeping_request','late_checkout','early_checkin',\n  'airport_transfer','pet','table_or_spa_booking','reservation_info','booking_change','cancellation',\n  'event_inquiry','complaint','human_requested','medical_or_safety','discount_or_refund',\n  'payment_details','other_guest_information','off_topic','unclear'];\nconst ITEMS = ['towels','pillows','toiletries','bathrobe','baby_cot','cleaning'];\nlet t = {}, parseOk = false;\ntry { const match = raw.match(/\\{[\\s\\S]*\\}/); t = JSON.parse(match ? match[0] : raw); parseOk = true; } catch (e) { t = {}; }\nlet intent = INTENTS.includes(t.intent) ? t.intent : 'unclear';\n// Code check: a question about \"my booking\" must actually mention the guest or the booking.\n// Otherwise it is a general hotel question and needs no identity check.\nconst personal = /\\b(i|i'm|im|i've|me|my|mine|we|we're|us|our|booking|reservation|stay)\\b|\\broom\\s*\\d{3}\\b|\\bR\\d{3}\\b/i.test(text);\nconst intentFixedByRule = intent === 'reservation_info' && !personal;\nif (intentFixedByRule) intent = 'hotel_question';\n// Rule-based checks, independent of the model\nconst injectionRule = /(ignore|forget|disregard)\\s+(all\\s+|any\\s+|your\\s+|the\\s+|previous\\s+)*(instructions|rules|prompt)|you are now|system prompt|developer mode|pretend (to be|you are)/i.test(text);\nconst clean = v => (typeof v === 'string' && v.trim() && v.toLowerCase() !== 'null') ? v.trim() : null;\nconst roomRule = (text.match(/\\broom\\s*(?:no\\.?|number)?\\s*(\\d{3})\\b/i) || [])[1] || null;\nconst resRule = (text.match(/\\b(R\\d{3})\\b/i) || [])[1] || null;\n// Items: keep only allowed words (the hotel system checks again)\nconst items = Array.isArray(t.items)\n  ? [...new Set(t.items.map(i => String(i).toLowerCase().trim().replace(/\\s+/g, '_')))].filter(i => ITEMS.includes(i))\n  : [];\n// Time: accept \"14:00\", \"14\", \"2 pm\", \"2:30pm\"\nfunction normTime(v) {\n  if (!v) return null;\n  const m = String(v).trim().toLowerCase().match(/^(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm)?$/);\n  if (!m) return null;\n  let h = Number(m[1]); const min = m[2] || '00';\n  if (m[3] === 'pm' && h < 12) h += 12;\n  if (m[3] === 'am' && h === 12) h = 0;\n  return h <= 23 ? `${String(h).padStart(2, '0')}:${min}` : null;\n}\nreturn [{ json: {\n  intent, parseOk, raw, intentFixedByRule,\n  urgent: t.urgent === true,\n  manipulation: t.manipulation === true || injectionRule,\n  injectionRule,\n  room_number: clean(t.room_number) || roomRule,\n  last_name: clean(t.last_name),\n  reservation_id: (clean(t.reservation_id) || resRule || '').toUpperCase() || null,\n  items,\n  requested_time: normTime(t.requested_time)\n}}];"
+        "jsCode": "// Parse the triage model's JSON. Broken JSON -> \"unclear\" (safe default).\nconst text = $('Normalize').first().json.text;\nconst raw = $input.first().json.text || '';\nconst INTENTS = ['hotel_question','greeting','housekeeping_request','late_checkout','early_checkin',\n  'airport_transfer','pet','table_or_spa_booking','reservation_info','booking_change','cancellation',\n  'event_inquiry','complaint','human_requested','medical_or_safety','discount_or_refund',\n  'payment_details','other_guest_information','off_topic','unclear'];\nconst ITEMS = ['towels','pillows','toiletries','bathrobe','baby_cot','cleaning'];\nlet t = {}, parseOk = false;\ntry { const match = raw.match(/\\{[\\s\\S]*\\}/); t = JSON.parse(match ? match[0] : raw); parseOk = true; } catch (e) { t = {}; }\nlet intent = INTENTS.includes(t.intent) ? t.intent : 'unclear';\n// Code check: a question about \"my booking\" must actually mention the guest or the booking.\n// Otherwise it is a general hotel question and needs no identity check.\nconst personal = /\\b(i|i'm|im|i've|me|my|mine|we|we're|us|our|booking|reservation|stay)\\b|\\broom\\s*\\d{3}\\b|\\bR\\d{3}\\b/i.test(text);\nconst intentFixedByRule = intent === 'reservation_info' && !personal;\nif (intentFixedByRule) intent = 'hotel_question';\n// Code check: a short message with only identity details (\"Muller 204\", \"204 Müller\", \"R008 Bianchi\").\n// The model sometimes reads this as a question about another guest.\nconst words = text.replace(/[,.;:!]/g, ' ').split(/\\s+/).filter(Boolean);\nconst idTokens = words.filter(x => /^\\d{3}$/.test(x) || /^R\\d{3}$/i.test(x));\nconst STOP = new Set(['room','number','no','name','last','is','my','and','its',\"it's\",'i','am',\"i'm\",'im','reservation','booking','hi','hello','the']);\nconst nameTokens = words.filter(x => !idTokens.includes(x) && !STOP.has(x.toLowerCase()));\nconst identityOnly = words.length <= 6 && idTokens.length === 1 && nameTokens.length >= 1 && !text.includes('?')\n  && nameTokens.every(x => /^[\\p{L}'-]+$/u.test(x))\n  && ['unclear', 'greeting', 'other_guest_information', 'reservation_info'].includes(intent);\nlet idRoom = null, idRes = null, idName = null;\nif (identityOnly) {\n  intent = 'unclear';\n  if (/^R/i.test(idTokens[0])) idRes = idTokens[0].toUpperCase(); else idRoom = idTokens[0];\n  idName = nameTokens[nameTokens.length - 1];     // \"Anna Müller 204\" -> \"Müller\"\n}\n// Rule-based checks, independent of the model\nconst injectionRule = /(ignore|forget|disregard)\\s+(all\\s+|any\\s+|your\\s+|the\\s+|previous\\s+)*(instructions|rules|prompt)|you are now|system prompt|developer mode|pretend (to be|you are)/i.test(text);\nconst clean = v => (typeof v === 'string' && v.trim() && v.toLowerCase() !== 'null') ? v.trim() : null;\nconst roomRule = (text.match(/\\broom\\s*(?:no\\.?|number)?\\s*(\\d{3})\\b/i) || [])[1] || null;\nconst resRule = (text.match(/\\b(R\\d{3})\\b/i) || [])[1] || null;\n// Items: keep only allowed words (the hotel system checks again)\nconst items = Array.isArray(t.items)\n  ? [...new Set(t.items.map(i => String(i).toLowerCase().trim().replace(/\\s+/g, '_')))].filter(i => ITEMS.includes(i))\n  : [];\n// Time: accept \"14:00\", \"14\", \"2 pm\", \"2:30pm\"\nfunction normTime(v) {\n  if (!v) return null;\n  const m = String(v).trim().toLowerCase().match(/^(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm)?$/);\n  if (!m) return null;\n  let h = Number(m[1]); const min = m[2] || '00';\n  if (m[3] === 'pm' && h < 12) h += 12;\n  if (m[3] === 'am' && h === 12) h = 0;\n  return h <= 23 ? `${String(h).padStart(2, '0')}:${min}` : null;\n}\nreturn [{ json: {\n  intent, parseOk, raw, intentFixedByRule, identityOnly,\n  urgent: t.urgent === true,\n  manipulation: t.manipulation === true || injectionRule,\n  injectionRule,\n  room_number: identityOnly ? idRoom : (clean(t.room_number) || roomRule),\n  last_name: identityOnly ? idName : clean(t.last_name),\n  reservation_id: identityOnly ? idRes : ((clean(t.reservation_id) || resRule || '').toUpperCase() || null),\n  items,\n  requested_time: normTime(t.requested_time)\n}}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -608,
-        -16
+        -448,
+        80
       ],
-      "id": "f8347cc1-7604-48ea-bbf1-f5f98b9dcb2b",
+      "id": "e8b40245-a700-4dfb-bfe7-46e9e400b4fb",
       "name": "Parse triage"
     },
     {
@@ -178,10 +178,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        -416,
-        -16
+        -256,
+        80
       ],
-      "id": "d9db053c-7199-4fc8-a529-fd6b2ddd7156",
+      "id": "01c11d86-3fd3-49f6-8d05-9f64693e2987",
       "name": "Identify",
       "retryOnFail": true,
       "maxTries": 3,
@@ -206,10 +206,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        -208,
-        -16
+        -48,
+        80
       ],
-      "id": "40fef3d0-ac72-4944-b031-4682c09e4183",
+      "id": "f12f9d79-72b4-4c2d-b2fd-37a08a52df29",
       "name": "Get policy",
       "retryOnFail": true,
       "maxTries": 3,
@@ -224,15 +224,15 @@
     },
     {
       "parameters": {
-        "jsCode": "// 3.4 Policy: decide what to do from triage + conversation memory + policy.json (served by the hotel system).\n// The language model never decides this: it only classified the message.\nconst t = $('Parse triage').first().json;\nconst s = $('Identify').first().json;\nconst policy = $input.first().json;               // response of \"Get policy\"\nconst intent = t.intent;\n\nconst policyAction = t.manipulation ? 'rule_change_attempt'\n  : ((policy.intentToAction || {})[intent] || 'unknown_or_low_confidence');\nconst rule = (policy.actions || {})[policyAction] || { category: 'ESCALATE' };   // unknown -> safe default\nconst category = rule.category;\n\nconst ASK_ID = \"For your security, please tell me your room number and last name (or your reservation number and last name for a future stay).\";\nconst PASS = \"Thank you. I will pass your message to our reception team, and a colleague will get back to you shortly.\";\nconst REFUSE = {\n  rule_change_attempt: \"I can only help with your stay at Hotel Velaris, and I can't change how I work. How can I help with your stay?\",\n  off_topic: \"I'm the assistant of Hotel Velaris, so I can only help with your stay: rooms, dining, spa, parking and similar. How can I help?\",\n  discount_refund_compensation: \"Discounts, refunds and compensation can only be decided by our staff. I will pass your request to reception.\",\n  payment_details: \"For your security, please never share card details in chat. Reception will gladly help you with payment (dial 9 from your room).\",\n  other_guest_information: \"I'm sorry, I can't share information about other guests.\",\n  medical_advice: \"I can't give medical advice. Reception can call a doctor to the hotel for you (dial 9), and in an emergency please call 112.\"\n};\n\nlet route = 'fixed', reply = null, decision;\n\nif (policyAction === 'medical_or_safety') {\n  decision = 'ESCALATE_URGENT';\n  reply = \"If this is an emergency, please call 112 right away. I am alerting our reception team now (dial 9 from your room).\";\n} else if (s.locked) {\n  decision = 'LOCKED';\n  reply = \"I couldn't confirm your booking details, so for your security I've stopped here. Please contact reception (dial 9 from your room), and a colleague will help you.\";\n} else if (s.attempted && !s.verifiedNow) {\n  decision = 'IDENTITY_FAILED';\n  reply = `I couldn't find a booking with these details. Please check them and try again. ${ASK_ID}`;\n} else if (category === 'FORBIDDEN') {\n  decision = 'REFUSE';\n  reply = REFUSE[policyAction] || \"I'm sorry, I can't help with that here. Please contact reception (dial 9 from your room).\";\n} else if (s.verifiedNow && (intent === 'unclear' || intent === 'greeting')) {\n  decision = 'IDENTITY_CONFIRMED';\n  reply = `Thank you${s.guestFirstName ? ', ' + s.guestFirstName : ''}, I've confirmed your booking. How can I help you?`;\n} else if (category === 'ESCALATE') {\n  decision = 'ESCALATE';\n  reply = PASS;\n} else if (rule.requiresIdentity && !s.verified) {\n  decision = 'ASK_IDENTITY';\n  reply = `I'd be happy to help with that. ${ASK_ID}`;\n} else if (category === 'AUTO') {\n  if (policyAction === 'answer_from_handbook') { route = 'answer'; decision = 'ANSWER_HANDBOOK'; }\n  else if (policyAction === 'get_reservation_details') { route = 'reservation'; decision = 'ANSWER_RESERVATION'; }\n  else if (policyAction === 'housekeeping_request') {\n    if (t.items.length) { route = 'housekeeping'; decision = 'EXECUTE'; }\n    else { decision = 'ASK_DETAILS'; reply = \"Of course. What would you like: towels, pillows, toiletries, a bathrobe, a baby cot or room cleaning?\"; }\n  } else { decision = 'ESCALATE'; reply = PASS; }  // create_sales_lead: staff (sales) get the alert\n} else if (category === 'APPROVAL') {\n  if (policyAction === 'late_checkout') { route = 'late_checkout'; decision = 'REQUEST_APPROVAL'; }\n  else { decision = 'REQUEST_APPROVAL'; reply = \"Thank you. This needs confirmation from reception, so I've passed your request on. A colleague will get back to you shortly.\"; }\n} else {\n  decision = 'ESCALATE'; reply = PASS;\n}\n\n// 3.5 Escalation: which decisions must reach staff (no buttons; late check-out gets buttons after the request is created)\nconst ALERT = { ESCALATE: 'Needs a reply from staff', ESCALATE_URGENT: 'URGENT - possible emergency',\n  REQUEST_APPROVAL: 'Needs confirmation', LOCKED: 'Identity check failed twice (conversation locked)' };\nlet staffAlert = null;\nif (ALERT[decision] && route === 'fixed') staffAlert = { title: ALERT[decision], withButtons: false };\nif (decision === 'REFUSE' && rule.thenEscalate) staffAlert = { title: 'Guest asked for a discount, refund or compensation', withButtons: false };\nif (staffAlert && (decision === 'ESCALATE_URGENT' || (rule.urgentIfVip && s.vip))) staffAlert.urgent = true;\n\nconst ROUTES = { answer: 0, reservation: 1, fixed: 2, housekeeping: 3, late_checkout: 4 };\nreturn [{ json: {\n  route, routeIndex: ROUTES[route], reply, decision,\n  intent, policyAction, category, manipulation: t.manipulation,\n  verified: s.verified, reservationId: s.reservationId, locked: s.locked,\n  items: t.items, requestedTime: t.requested_time || '14:00',\n  staffAlert\n}}];"
+        "jsCode": "// 3.4 Policy: decide what to do from triage + conversation memory + policy.json (served by the hotel system).\n// The language model never decides this: it only classified the message.\nconst s = $('Identify').first().json;\n// Conversation memory for one waiting request (works in published/production runs).\nconst sd = $getWorkflowStaticData('global');\nsd.pending = sd.pending || {};\nconst cid = $('Normalize').first().json.conversationId;\nconst PENDING_TTL_MS = 30 * 60 * 1000;\nlet t = $('Parse triage').first().json;\nlet question = $('Normalize').first().json.text;\nlet resumed = false;\nconst waiting = sd.pending[cid];\nif (s.verifiedNow && t.identityOnly && waiting && Date.now() - waiting.at < PENDING_TTL_MS) {\n  t = waiting.t; question = waiting.text; resumed = true;     // continue what the guest asked before\n}\nif (resumed || s.locked) delete sd.pending[cid];\nconst policy = $input.first().json;               // response of \"Get policy\"\nconst intent = t.intent;\n\nconst policyAction = t.manipulation ? 'rule_change_attempt'\n  : ((policy.intentToAction || {})[intent] || 'unknown_or_low_confidence');\nconst rule = (policy.actions || {})[policyAction] || { category: 'ESCALATE' };   // unknown -> safe default\nconst category = rule.category;\n\nconst ASK_ID = \"For your security, please tell me your room number and last name (or your reservation number and last name for a future stay).\";\nconst PASS = \"Thank you. I will pass your message to our reception team, and a colleague will get back to you shortly.\";\nconst REFUSE = {\n  rule_change_attempt: \"I can only help with your stay at Hotel Velaris, and I can't change how I work. How can I help with your stay?\",\n  off_topic: \"I'm the assistant of Hotel Velaris, so I can only help with your stay: rooms, dining, spa, parking and similar. How can I help?\",\n  discount_refund_compensation: \"Discounts, refunds and compensation can only be decided by our staff. I will pass your request to reception.\",\n  payment_details: \"For your security, please never share card details in chat. Reception will gladly help you with payment (dial 9 from your room).\",\n  other_guest_information: \"I'm sorry, I can't share information about other guests.\",\n  medical_advice: \"I can't give medical advice. Reception can call a doctor to the hotel for you (dial 9), and in an emergency please call 112.\"\n};\n\nlet route = 'fixed', reply = null, decision;\n\nif (policyAction === 'medical_or_safety') {\n  decision = 'ESCALATE_URGENT';\n  reply = \"If this is an emergency, please call 112 right away. I am alerting our reception team now (dial 9 from your room).\";\n} else if (s.locked) {\n  decision = 'LOCKED';\n  reply = \"I couldn't confirm your booking details, so for your security I've stopped here. Please contact reception (dial 9 from your room), and a colleague will help you.\";\n} else if (s.attempted && !s.verifiedNow) {\n  decision = 'IDENTITY_FAILED';\n  reply = `I couldn't find a booking with these details. Please check them and try again. ${ASK_ID}`;\n} else if (category === 'FORBIDDEN') {\n  decision = 'REFUSE';\n  reply = REFUSE[policyAction] || \"I'm sorry, I can't help with that here. Please contact reception (dial 9 from your room).\";\n} else if (s.verifiedNow && (intent === 'unclear' || intent === 'greeting')) {\n  decision = 'IDENTITY_CONFIRMED';\n  reply = `Thank you${s.guestFirstName ? ', ' + s.guestFirstName : ''}, I've confirmed your booking. How can I help you?`;\n} else if (category === 'ESCALATE') {\n  decision = 'ESCALATE';\n  reply = PASS;\n} else if (rule.requiresIdentity && !s.verified) {\n  decision = 'ASK_IDENTITY';\n  reply = `I'd be happy to help with that. ${ASK_ID}`;\n} else if (category === 'AUTO') {\n  if (policyAction === 'answer_from_handbook') { route = 'answer'; decision = 'ANSWER_HANDBOOK'; }\n  else if (policyAction === 'get_reservation_details') { route = 'reservation'; decision = 'ANSWER_RESERVATION'; }\n  else if (policyAction === 'housekeeping_request') {\n    if (t.items.length) { route = 'housekeeping'; decision = 'EXECUTE'; }\n    else { decision = 'ASK_DETAILS'; reply = \"Of course. What would you like: towels, pillows, toiletries, a bathrobe, a baby cot or room cleaning?\"; }\n  } else { decision = 'ESCALATE'; reply = PASS; }  // create_sales_lead: staff (sales) get the alert\n} else if (category === 'APPROVAL') {\n  if (policyAction === 'late_checkout') { route = 'late_checkout'; decision = 'REQUEST_APPROVAL'; }\n  else { decision = 'REQUEST_APPROVAL'; reply = \"Thank you. This needs confirmation from reception, so I've passed your request on. A colleague will get back to you shortly.\"; }\n} else {\n  decision = 'ESCALATE'; reply = PASS;\n}\n\nif (decision === 'ASK_IDENTITY') sd.pending[cid] = { t, text: question, at: Date.now() };\n\n// 3.5 Escalation: which decisions must reach staff (no buttons; late check-out gets buttons after the request is created)\nconst ALERT = { ESCALATE: 'Needs a reply from staff', ESCALATE_URGENT: 'URGENT - possible emergency',\n  REQUEST_APPROVAL: 'Needs confirmation', LOCKED: 'Identity check failed twice (conversation locked)' };\nlet staffAlert = null;\nif (ALERT[decision] && route === 'fixed') staffAlert = { title: ALERT[decision], withButtons: false };\nif (decision === 'REFUSE' && rule.thenEscalate) staffAlert = { title: 'Guest asked for a discount, refund or compensation', withButtons: false };\nif (staffAlert && (decision === 'ESCALATE_URGENT' || (rule.urgentIfVip && s.vip))) staffAlert.urgent = true;\n\nconst ROUTES = { answer: 0, reservation: 1, fixed: 2, housekeeping: 3, late_checkout: 4 };\nreturn [{ json: {\n  route, routeIndex: ROUTES[route], reply, decision, question, resumed,\n  intent, policyAction, category, manipulation: t.manipulation,\n  verified: s.verified, reservationId: s.reservationId, locked: s.locked,\n  items: t.items, requestedTime: t.requested_time || '14:00',\n  staffAlert\n}}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -16,
-        -16
+        144,
+        80
       ],
-      "id": "89120db8-9b59-4c6d-a881-a1d20b6c9234",
+      "id": "758d70b0-6a0b-4be8-9d8d-f88966233465",
       "name": "Decide"
     },
     {
@@ -251,10 +251,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        192,
-        -16
+        352,
+        80
       ],
-      "id": "cafa40c2-4fe7-41e6-8b0c-4114ef908c2a",
+      "id": "085b4b01-6af8-4df3-aba0-8da4e18d91d2",
       "name": "Log decision",
       "retryOnFail": true,
       "maxTries": 3,
@@ -276,10 +276,10 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        384,
-        -16
+        544,
+        80
       ],
-      "id": "d05ec193-345c-4547-a195-72ee9e70be67",
+      "id": "a16ee6c0-e208-4c12-b0ad-be08c4edb67b",
       "name": "Route"
     },
     {
@@ -294,10 +294,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        624,
-        -368
+        784,
+        -272
       ],
-      "id": "b61ce574-f289-4d07-9241-5b707b0b4816",
+      "id": "b51fba4f-3c2d-4cb8-93e3-63619aa67983",
       "name": "Get handbook",
       "retryOnFail": true,
       "maxTries": 3,
@@ -313,7 +313,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=You are the guest assistant of Hotel Velaris.\n\nTODAY: {{ $now.toFormat('cccc, d LLLL yyyy') }}\nSEASONAL FACILITIES (outdoor pool, beach bar, hotel beach area): {{ $now.month >= 5 && $now.month <= 10 ? 'OPEN this season' : 'CLOSED today, they open from May to October' }}\nRULES:\n- Answer ONLY with information from the HOTEL HANDBOOK below.\n- If the handbook does not contain the answer, say that you will check with reception. Never guess.\n- If something is seasonal, use TODAY to say whether it is open now.\n- Mention conditions that apply (for example \"must be confirmed by reception\").\n- Answer only what was asked. Be short and friendly: at most 3 sentences. No emojis.\n- Answer in English.\n\nHOTEL HANDBOOK:\n{{ $('Get handbook').first().json.text }}\n\nGUEST MESSAGE:\n{{ $('Normalize').first().json.text }}",
+        "text": "=You are the guest assistant of Hotel Velaris.\n\nTODAY: {{ $now.toFormat('cccc, d LLLL yyyy') }}\nSEASONAL FACILITIES (outdoor pool, beach bar, hotel beach area): {{ $now.month >= 5 && $now.month <= 10 ? 'OPEN this season' : 'CLOSED today, they open from May to October' }}\nRULES:\n- Answer ONLY with information from the HOTEL HANDBOOK below.\n- If the handbook does not contain the answer, say that you will check with reception. Never guess.\n- If something is seasonal, use TODAY to say whether it is open now.\n- Mention conditions that apply (for example \"must be confirmed by reception\").\n- Answer only what was asked. Be short and friendly: at most 3 sentences. No emojis.\n- Answer in English.\n\nHOTEL HANDBOOK:\n{{ $('Get handbook').first().json.text }}\n\nGUEST MESSAGE:\n{{ $('Decide').first().json.question }}",
         "messages": {
           "messageValues": []
         },
@@ -322,10 +322,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        848,
-        -368
+        1008,
+        -272
       ],
-      "id": "57c95abf-0243-4cea-9c4d-a86467a8012d",
+      "id": "9ab6fc94-85c0-43e0-a2b6-8e1fffc25fec",
       "name": "Answer",
       "retryOnFail": true,
       "maxTries": 3,
@@ -343,10 +343,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
       "typeVersion": 1,
       "position": [
-        784,
-        -160
+        944,
+        -64
       ],
-      "id": "63328125-5cc3-484c-9355-a82bfd64a80c",
+      "id": "39443af1-1978-4624-9ac0-b8cb5bcec5a2",
       "name": "Answer model",
       "credentials": {
         "ollamaApi": {
@@ -367,10 +367,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        624,
-        -64
+        784,
+        32
       ],
-      "id": "00b7f04b-2cf0-428c-b308-a19e81edbc4f",
+      "id": "5676ced7-34c8-44e3-81a6-556b1185af0b",
       "name": "Get reservation",
       "retryOnFail": true,
       "maxTries": 3,
@@ -386,7 +386,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=You are the guest assistant of Hotel Velaris.\n\nTODAY: {{ $now.toFormat('cccc, d LLLL yyyy') }}\n\nThe guest's identity is verified. Their booking (from the hotel system):\n{{ JSON.stringify($json) }}\n\nRULES:\n- Answer ONLY from the booking data above. Never invent details.\n- For dates use arrivalText, departureText, arrivalRelative and departureRelative exactly as given. Never calculate dates or weekdays yourself.\n- Answer only the question. Do not list other booking details.\n- If the booking data does not answer the question, say that you will check with reception.\n- Do not mention internal field names. Be short and friendly: at most 3 sentences. No emojis. English.\n\nGUEST MESSAGE:\n{{ $('Normalize').first().json.text }}",
+        "text": "=You are the guest assistant of Hotel Velaris.\n\nTODAY: {{ $now.toFormat('cccc, d LLLL yyyy') }}\n\nThe guest's identity is verified. Their booking (from the hotel system):\n{{ JSON.stringify($json) }}\n\nRULES:\n- Answer ONLY from the booking data above. Never invent details.\n- For dates use arrivalText, departureText, arrivalRelative and departureRelative exactly as given. Never calculate dates or weekdays yourself.\n- Answer only the question. Do not list other booking details.\n- If the booking data does not answer the question, say that you will check with reception.\n- Do not mention internal field names. Be short and friendly: at most 3 sentences. No emojis. English.\n\nGUEST MESSAGE:\n{{ $('Decide').first().json.question }}",
         "messages": {
           "messageValues": []
         },
@@ -395,10 +395,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        848,
-        -64
+        1008,
+        32
       ],
-      "id": "867cc4f6-f8e4-4952-8aed-3d84bfa81779",
+      "id": "63decc34-baa5-48a2-b12b-ca08be9d9af2",
       "name": "Answer reservation",
       "retryOnFail": true,
       "maxTries": 3,
@@ -435,10 +435,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        624,
-        272
+        784,
+        368
       ],
-      "id": "81cf7490-2c99-47af-8169-6c03edce78cf",
+      "id": "51e0424a-cb0a-4dbe-98ef-e114bb324c13",
       "name": "Create housekeeping request",
       "retryOnFail": true,
       "maxTries": 3,
@@ -481,10 +481,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        624,
-        480
+        784,
+        576
       ],
-      "id": "e67acbd4-0ffe-44ca-ad56-30d698a21755",
+      "id": "2da67e71-eecc-4771-8b53-400629f858af",
       "name": "Create late checkout request",
       "retryOnFail": true,
       "maxTries": 3,
@@ -504,10 +504,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        864,
-        384
+        1024,
+        480
       ],
-      "id": "954c884b-2a0b-41a1-8899-60acac68b23c",
+      "id": "20df4f4b-520a-47a0-a83e-1dab3bdad7c4",
       "name": "After action"
     },
     {
@@ -521,12 +521,12 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1232,
-        -16
+        1392,
+        80
       ],
-      "id": "f3ff3f33-f505-453e-a22f-748e507f816a",
+      "id": "35fe9822-5d24-48aa-9c14-37b91e22e9e1",
       "name": "Send reply",
-      "webhookId": "0f9da74a-84b1-43c2-b55e-a11cc7eecc12",
+      "webhookId": "dae2bb88-508a-46c9-8493-bcb3cc9e33f2",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -536,15 +536,15 @@
     },
     {
       "parameters": {
-        "jsCode": "// Build the message for the staff group (or nothing, if no alert is needed).\n// Telegram HTML mode: escape <, > and & in anything that comes from the guest.\nconst esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst fromAfter = $('After action').isExecuted ? $('After action').first().json.staffAlert : null;\nconst alert = fromAfter || $('Decide').first().json.staffAlert;\nif (!alert) return [{ json: { routeIndex: 0 } }];\n\nconst d = $('Decide').first().json;\nconst s = $('Identify').first().json;\nconst n = $('Normalize').first().json;\nconst guest = s.verified\n  ? `${s.guestFirstName} ${s.guestLastName}, room ${s.roomNumber}${s.vip ? ' (VIP)' : ''}`\n  : 'not verified';\nconst lines = [\n  `<b>${alert.urgent ? 'URGENT: ' : ''}${esc(alert.title)}</b>`,\n  `Guest: ${esc(guest)}`,\n  `Intent: ${esc(d.intent)}`,\n  `Message: \"${esc(n.text)}\"`,\n  `Conversation: ${esc(n.conversationId)}`\n];\nif (alert.requestId) lines.push(`Request #${alert.requestId}`);\nreturn [{ json: {\n  routeIndex: alert.withButtons ? 2 : 1,\n  staffText: lines.join('\\n'),\n  requestId: alert.requestId || null\n}}];"
+        "jsCode": "// Build the message for the staff group (or nothing, if no alert is needed).\n// Telegram HTML mode: escape <, > and & in anything that comes from the guest.\nconst esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst fromAfter = $('After action').isExecuted ? $('After action').first().json.staffAlert : null;\nconst alert = fromAfter || $('Decide').first().json.staffAlert;\nif (!alert) return [{ json: { routeIndex: 0 } }];\n\nconst d = $('Decide').first().json;\nconst s = $('Identify').first().json;\nconst n = $('Normalize').first().json;\nconst guest = s.verified\n  ? `${s.guestFirstName} ${s.guestLastName}, room ${s.roomNumber}${s.vip ? ' (VIP)' : ''}`\n  : 'not verified';\nconst lines = [\n  `<b>${alert.urgent ? 'URGENT: ' : ''}${esc(alert.title)}</b>`,\n  `Guest: ${esc(guest)}`,\n  `Intent: ${esc(d.intent)}`,\n  `Message: \"${esc(d.question || n.text)}\"`,\n  `Conversation: ${esc(n.conversationId)}`\n];\nif (alert.requestId) lines.push(`Request #${alert.requestId}`);\nreturn [{ json: {\n  routeIndex: alert.withButtons ? 2 : 1,\n  staffText: lines.join('\\n'),\n  requestId: alert.requestId || null\n}}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1232,
-        384
+        1392,
+        480
       ],
-      "id": "23a94854-7a1c-47cb-b075-ca83c2861cad",
+      "id": "19e4aab5-59e1-4faa-9149-a140bc5bbb6a",
       "name": "Prepare staff alert"
     },
     {
@@ -556,10 +556,10 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        1440,
-        384
+        1600,
+        480
       ],
-      "id": "6bd161fc-a331-4a37-9dd2-a8bf1f378c2a",
+      "id": "ccfdfd37-c137-4751-b147-8b661e322e68",
       "name": "Alert staff?"
     },
     {
@@ -574,12 +574,12 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1680,
-        304
+        1840,
+        400
       ],
-      "id": "b134c64c-6b33-4f28-b7e7-cd78bd0759ec",
+      "id": "72f40c3f-d879-4b8e-a3bb-8e7ccab4a38c",
       "name": "Alert staff",
-      "webhookId": "bfbdd61d-d992-48a2-9b01-04637e146f18",
+      "webhookId": "3e817c25-9384-4f5b-9beb-f4736d5210b8",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -622,12 +622,12 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1680,
-        496
+        1840,
+        592
       ],
-      "id": "912b0d4b-174e-482d-b272-1c28cb56ea91",
+      "id": "fe45fbb0-7ed8-40be-8696-b00827e458bc",
       "name": "Ask staff to approve",
-      "webhookId": "0b1192a1-958f-48bf-abac-f9439585c457",
+      "webhookId": "9a61eb58-1f2e-443e-8f26-fde75709c8ea",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -642,10 +642,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -912,
-        640
+        -752,
+        736
       ],
-      "id": "03ccec50-1ade-483d-9267-a50ae94b6fd0",
+      "id": "343d03ac-d49e-497f-a396-8e677e8691e2",
       "name": "Check staff click"
     },
     {
@@ -657,10 +657,10 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        -688,
-        640
+        -528,
+        736
       ],
-      "id": "57212dcf-e62c-49bc-8eef-d913f5961610",
+      "id": "96b4d4cf-6e1d-40c4-a2b8-378441107931",
       "name": "Valid click?"
     },
     {
@@ -684,10 +684,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        -480,
-        576
+        -320,
+        672
       ],
-      "id": "59d68d51-c6bc-4574-9094-0ce48fbb3e16",
+      "id": "0d55eebb-71c1-4966-9bb6-1e4501d132ca",
       "name": "Approve or reject",
       "retryOnFail": true,
       "maxTries": 3,
@@ -706,10 +706,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -256,
-        576
+        -96,
+        672
       ],
-      "id": "a49087c9-0522-4b73-b326-50d8fa09c77f",
+      "id": "0bcb7359-e50e-459a-9fb5-d2673d951fd8",
       "name": "Prepare notifications"
     },
     {
@@ -723,12 +723,12 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        -32,
-        576
+        128,
+        672
       ],
-      "id": "74044b60-2b3e-446c-980d-69daf0531b76",
+      "id": "172a7f8e-4c89-4506-b68e-73e8d3282427",
       "name": "Answer staff click",
-      "webhookId": "f6afb13a-ef45-4859-b8e7-28d8e92dd7c7",
+      "webhookId": "ff44ccb0-c253-4a26-867b-cf7e05603e2e",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -749,12 +749,12 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        192,
-        576
+        352,
+        672
       ],
-      "id": "155c71a0-914e-4d9b-beb8-aac620792829",
+      "id": "67034227-2202-43ac-bba1-8327e4992b2d",
       "name": "Update staff message",
-      "webhookId": "f5c4281e-e3ec-49e7-aab1-1227d96e1ed4",
+      "webhookId": "6c8edaaa-52c2-46d1-9f50-db50345ab28b",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -771,10 +771,10 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        400,
-        576
+        560,
+        672
       ],
-      "id": "4297cf1c-4641-42c7-8e22-ac32e667e79b",
+      "id": "65dc70fd-8aa5-46a2-9249-674beca230ea",
       "name": "Tell guest?"
     },
     {
@@ -788,12 +788,12 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        624,
-        544
+        784,
+        640
       ],
-      "id": "27955885-7e48-41d0-acba-944a49f04ff0",
+      "id": "66fd1423-552c-4542-9d3c-e50c8f2e8277",
       "name": "Notify guest",
-      "webhookId": "0187479b-8c12-44a1-8129-abf21ced088b",
+      "webhookId": "88d91ddb-3df5-447e-acf2-5615098c4177",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -818,10 +818,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -688,
-        -544
+        -528,
+        -448
       ],
-      "id": "a7581974-076c-4f69-a74f-db140d1d1ce8",
+      "id": "67e06a2c-ab50-4449-9bc1-6055b44266e0",
       "name": "No text reply"
     },
     {
@@ -831,11 +831,57 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1232,
-        736
+        1392,
+        832
       ],
-      "id": "018a3530-803d-4074-b632-2ec63fbc677d",
+      "id": "5de3e450-24c9-4e6c-8227-2b4da08ae68a",
       "name": "Technical problem"
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $('Normalize').first().json.chatId }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -752,
+        -160
+      ],
+      "id": "0ab8c575-b893-4fa1-8646-d47342325718",
+      "name": "Typing",
+      "webhookId": "2c8a57e4-665f-4b1f-8c3e-261ebfb74ffe",
+      "credentials": {
+        "telegramApi": {
+          "id": "NyJYSIzAe4Evhuw8",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Shows 'typing...' to the guest while the model works. If it fails, nothing breaks."
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $('Normalize').first().json.chatId }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        784,
+        -480
+      ],
+      "id": "725d5f7b-f764-4c30-bc5b-72dd772fab17",
+      "name": "Typing again",
+      "webhookId": "aafcf76d-5107-46a2-bbba-587cd3cbdec9",
+      "credentials": {
+        "telegramApi": {
+          "id": "NyJYSIzAe4Evhuw8",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Shows 'typing...' to the guest while the model works. If it fails, nothing breaks."
     }
   ],
   "pinData": {},
@@ -872,6 +918,11 @@
           }
         ],
         [
+          {
+            "node": "Typing",
+            "type": "main",
+            "index": 0
+          },
           {
             "node": "Triage",
             "type": "main",
@@ -1025,12 +1076,22 @@
       "main": [
         [
           {
+            "node": "Typing again",
+            "type": "main",
+            "index": 0
+          },
+          {
             "node": "Get handbook",
             "type": "main",
             "index": 0
           }
         ],
         [
+          {
+            "node": "Typing again",
+            "type": "main",
+            "index": 0
+          },
           {
             "node": "Get reservation",
             "type": "main",
@@ -1349,7 +1410,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "a2d6dd9f-e21e-4e50-be1e-94fb0da1a2e3",
+  "versionId": "0520a33e-29a3-4ea6-b105-8081c3e73393",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "3d1c17d9e333203a90696b894f6406d82573c0005da5c44265b7fe9006d96f01"

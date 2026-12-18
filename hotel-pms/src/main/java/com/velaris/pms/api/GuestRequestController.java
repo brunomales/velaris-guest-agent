@@ -29,14 +29,14 @@ public class GuestRequestController {
     @PostMapping("/api/requests/housekeeping")
     public GuestRequestView housekeeping(@RequestHeader(value = IDEMPOTENCY_HEADER, required = false) String key,
                                          @RequestBody HousekeepingBody body) {
-        return GuestRequestView.from(service.createHousekeeping(body.reservationId(), body.items(), key));
+        return GuestRequestView.from(service.createHousekeeping(body.reservationId(), body.items(), key, body.conversationId()));
     }
 
     /** POST /api/requests/late-checkout  Header: Idempotency-Key  Body: {"reservationId":"R001","requestedTime":"14:00"} */
     @PostMapping("/api/requests/late-checkout")
     public GuestRequestView lateCheckout(@RequestHeader(value = IDEMPOTENCY_HEADER, required = false) String key,
                                          @RequestBody LateCheckoutBody body) {
-        return GuestRequestView.from(service.createLateCheckout(body.reservationId(), body.requestedTime(), key));
+        return GuestRequestView.from(service.createLateCheckout(body.reservationId(), body.requestedTime(), key, body.conversationId()));
     }
 
     /** POST /api/requests/5/approve  Body: {"staff":"reception"} */
@@ -62,10 +62,10 @@ public class GuestRequestController {
         return GuestRequestView.from(service.get(id));
     }
 
-    public record HousekeepingBody(String reservationId, List<String> items) {
+    public record HousekeepingBody(String reservationId, List<String> items, String conversationId) {
     }
 
-    public record LateCheckoutBody(String reservationId, LocalTime requestedTime) {
+    public record LateCheckoutBody(String reservationId, LocalTime requestedTime, String conversationId) {
     }
 
     public record DecisionBody(String staff, String note) {

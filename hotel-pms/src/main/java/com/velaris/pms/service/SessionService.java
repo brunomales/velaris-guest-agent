@@ -101,10 +101,13 @@ public class SessionService {
     }
 
     private SessionView view(ConversationSession s, boolean attempted, boolean verifiedNow) {
-        String firstName = s.getReservationId() == null ? null
-                : reservations.findById(s.getReservationId()).map(r -> r.getGuest().getFirstName()).orElse(null);
-        return new SessionView(s.getConversationId(), s.getReservationId() != null, s.getReservationId(),
-                firstName, s.getFailedAttempts(), s.getLockedAt() != null, attempted, verifiedNow);
+        var r = s.getReservationId() == null ? null : reservations.findById(s.getReservationId()).orElse(null);
+        return new SessionView(s.getConversationId(), r != null, s.getReservationId(),
+                r == null ? null : r.getGuest().getFirstName(),
+                r == null ? null : r.getGuest().getLastName(),
+                r == null ? null : r.getRoom().getNumber(),
+                r != null && r.getGuest().isVip(),
+                s.getFailedAttempts(), s.getLockedAt() != null, attempted, verifiedNow);
     }
 
     private static boolean notBlank(String v) {

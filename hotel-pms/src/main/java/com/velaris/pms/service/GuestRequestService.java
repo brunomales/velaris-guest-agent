@@ -50,8 +50,13 @@ public class GuestRequestService {
 
     // ---------- Housekeeping (AUTO) ----------
 
-    @Transactional
     public GuestRequest createHousekeeping(String reservationId, List<String> items, String idempotencyKey) {
+        return createHousekeeping(reservationId, items, idempotencyKey, null);
+    }
+
+    @Transactional
+    public GuestRequest createHousekeeping(String reservationId, List<String> items, String idempotencyKey,
+                                           String conversationId) {
         final String action = "CREATE_HOUSEKEEPING_REQUEST";
         Optional<GuestRequest> duplicate = findDuplicate(idempotencyKey, action);
         if (duplicate.isPresent()) {
@@ -75,15 +80,20 @@ public class GuestRequestService {
         }
 
         GuestRequest saved = requests.save(new GuestRequest(r, RequestType.HOUSEKEEPING, RequestStatus.OPEN,
-                String.join(", ", normalized), null, idempotencyKey, now()));
+                String.join(", ", normalized), null, idempotencyKey, now(), conversationId));
         audit.record(AuditService.AGENT, action, r.getId(), saved.getId(), "SUCCESS", saved.getDetails());
         return saved;
     }
 
     // ---------- Late check-out (APPROVAL) ----------
 
-    @Transactional
     public GuestRequest createLateCheckout(String reservationId, LocalTime requestedTime, String idempotencyKey) {
+        return createLateCheckout(reservationId, requestedTime, idempotencyKey, null);
+    }
+
+    @Transactional
+    public GuestRequest createLateCheckout(String reservationId, LocalTime requestedTime, String idempotencyKey,
+                                           String conversationId) {
         final String action = "CREATE_LATE_CHECKOUT_REQUEST";
         Optional<GuestRequest> duplicate = findDuplicate(idempotencyKey, action);
         if (duplicate.isPresent()) {
@@ -111,7 +121,7 @@ public class GuestRequestService {
 
         GuestRequest saved = requests.save(new GuestRequest(r, RequestType.LATE_CHECKOUT,
                 RequestStatus.PENDING_APPROVAL, "Late check-out until " + requestedTime,
-                requestedTime, idempotencyKey, now()));
+                requestedTime, idempotencyKey, now(), conversationId));
         audit.record(AuditService.AGENT, action, r.getId(), saved.getId(), "PENDING_APPROVAL", saved.getDetails());
         return saved;
     }

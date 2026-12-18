@@ -18,7 +18,8 @@ public record GuestRequestView(
         Instant createdAt,
         String decidedBy,
         Instant decidedAt,
-        String decisionNote) {
+        String decisionNote,
+        String conversationId) {
 
     static GuestRequestView from(GuestRequest q) {
         var r = q.getReservation();
@@ -35,6 +36,7 @@ public record GuestRequestView(
                 q.getCreatedAt(),
                 q.getDecidedBy(),
                 q.getDecidedAt(),
-                q.getDecisionNote());
+                q.getDecisionNote(),
+                q.getConversationId());
     }
 }

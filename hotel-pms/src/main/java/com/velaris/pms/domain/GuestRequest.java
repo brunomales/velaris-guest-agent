@@ -39,6 +39,9 @@ public class GuestRequest {
     @Column(unique = true, nullable = false)
     private String idempotencyKey;
 
+    /** Conversation the request came from (e.g. "tg-123"), so the guest can be told the staff decision. */
+    private String conversationId;
+
     private Instant createdAt;
     private String decidedBy;
     private Instant decidedAt;
@@ -49,7 +52,8 @@ public class GuestRequest {
     }
 
     public GuestRequest(Reservation reservation, RequestType type, RequestStatus status, String details,
-                        LocalTime requestedCheckoutTime, String idempotencyKey, Instant createdAt) {
+                        LocalTime requestedCheckoutTime, String idempotencyKey, Instant createdAt,
+                        String conversationId) {
         this.reservation = reservation;
         this.type = type;
         this.status = status;
@@ -57,6 +61,7 @@ public class GuestRequest {
         this.requestedCheckoutTime = requestedCheckoutTime;
         this.idempotencyKey = idempotencyKey;
         this.createdAt = createdAt;
+        this.conversationId = conversationId;
     }
 
     public void decide(RequestStatus decision, String staff, String note, Instant when) {
@@ -74,6 +79,7 @@ public class GuestRequest {
     public LocalTime getRequestedCheckoutTime() { return requestedCheckoutTime; }
     public String getIdempotencyKey() { return idempotencyKey; }
     public Instant getCreatedAt() { return createdAt; }
+    public String getConversationId() { return conversationId; }
     public String getDecidedBy() { return decidedBy; }
     public Instant getDecidedAt() { return decidedAt; }
     public String getDecisionNote() { return decisionNote; }

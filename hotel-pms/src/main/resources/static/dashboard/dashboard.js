@@ -66,6 +66,7 @@ const DECISIONS = {
   SENT: ['Reply sent', 'b-green'],
   NOT_SENT: ['Reply not delivered', 'b-red'],
   HANDLED: ['Handled', 'b-green'],
+  DONE: ['Done', 'b-green'],
 };
 const badge = code => {
   const [label, cls] = DECISIONS[code] || [words(code), 'b-grey'];
@@ -103,6 +104,16 @@ function renderOverview(o) {
     el('td', {}, el('button', { type: 'button', class: 'review', onclick: e => { e.stopPropagation(); openDetail(q.id); }, 'aria-label': `Review request ${q.id}` }, 'Review')),
   )), 5, 'Nothing is waiting for approval.');
 
+  $('hk-chip').hidden = o.housekeeping.length === 0;
+  $('hk-chip').textContent = o.housekeeping.length;
+  fill($('hk-body'), o.housekeeping.map(q => el('tr', {},
+    el('td', {}, q.roomNumber),
+    el('td', {}, q.guestName, q.vip ? el('span', { class: 'vip' }, 'VIP') : null),
+    el('td', {}, words(q.details)),
+    el('td', {}, minutes(q.waitingMinutes)),
+    el('td', {}, el('button', { type: 'button', class: 'done-btn', onclick: ev => markDone(q.id, ev.currentTarget), 'aria-label': `Mark housekeeping for room ${q.roomNumber} as done` }, 'Mark done')),
+  )), 5, 'No open housekeeping requests.');
+
   fill($('staff-body'), o.passedToStaff.map(e => el('tr', { class: 'clickable-red', onclick: () => openEscalation(e.id) },
     el('td', {}, time(e.time)),
     el('td', {}, booking(e)),
@@ -130,6 +141,17 @@ function renderOverview(o) {
   )), 4, 'No guests in house.');
 
   renderTests(o.tests);
+}
+
+async function markDone(id, button) {
+  button.disabled = true;
+  try {
+    await api(`/dashboard/api/requests/${id}/done`, { method: 'POST' });
+    refresh();
+  } catch (e) {
+    button.disabled = false;
+    alertStatus(`Could not mark as done: ${e.message}`);
+  }
 }
 
 function attention(sectionId, chipId, count) {

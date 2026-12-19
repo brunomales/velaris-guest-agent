@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Velaris · Staff dashboard</title>
-<link rel="stylesheet" href="dashboard.css?v=7">
+<link rel="stylesheet" href="dashboard.css?v=8">
 </head>
 <body>
 <div class="layout">
@@ -13,6 +13,7 @@
     <div class="brand-sub">Staff dashboard</div>
     <a href="#overview" class="active">Overview</a>
     <a href="#approvals">Approvals</a>
+    <a href="#housekeeping">Housekeeping</a>
     <a href="#log">Agent log</a>
     <a href="#guests">Guests</a>
     <a href="#tests">Agent quality</a>
@@ -39,6 +40,14 @@
       <div class="scroll"><table class="t">
         <thead><tr><th scope="col" style="width:16%">Request</th><th scope="col" style="width:26%">Guest</th><th scope="col" style="width:34%">Details</th><th scope="col" style="width:12%">Waiting</th><th scope="col" style="width:12%"><span class="sr-only">Review</span></th></tr></thead>
         <tbody id="pending-body"></tbody>
+      </table></div>
+    </section>
+
+    <section id="housekeeping" class="card">
+      <div class="card-head"><h2>Housekeeping <span class="count hk-count" id="hk-chip" hidden></span></h2><span class="muted small">Requested through the agent · mark done when carried out</span></div>
+      <div class="scroll"><table class="t">
+        <thead><tr><th scope="col" style="width:12%">Room</th><th scope="col" style="width:26%">Guest</th><th scope="col" style="width:34%">Items</th><th scope="col" style="width:12%">Waiting</th><th scope="col" style="width:16%"><span class="sr-only">Mark done</span></th></tr></thead>
+        <tbody id="hk-body"></tbody>
       </table></div>
     </section>
 
@@ -131,6 +140,6 @@
     <ul class="history" id="e-replies"></ul>
   </section>
 </aside>
-<script src="dashboard.js?v=7"></script>
+<script src="dashboard.js?v=8"></script>
 </body>
 </html>

@@ -100,13 +100,16 @@ public class DashboardService {
                 .map(q -> toItem(q, now))
                 .toList();
         List<RequestItem> recent = all.stream()
-                .filter(q -> q.getStatus() != RequestStatus.PENDING_APPROVAL)
+                .filter(q -> q.getStatus() != RequestStatus.PENDING_APPROVAL && q.getStatus() != RequestStatus.OPEN)
                 .limit(RECENT_REQUESTS)
                 .map(q -> toItem(q, now))
                 .toList();
-        long openHousekeeping = all.stream()
+        List<RequestItem> housekeeping = all.stream()
                 .filter(q -> q.getType() == RequestType.HOUSEKEEPING && q.getStatus() == RequestStatus.OPEN)
-                .count();
+                .sorted(Comparator.comparing(GuestRequest::getCreatedAt))
+                .map(q -> toItem(q, now))
+                .toList();
+        long openHousekeeping = housekeeping.size();
 
         List<LogItem> logItems = auditEntries.findAllByOrderByIdDesc(PageRequest.of(0, LOG_SIZE)).stream()
                 .map(DashboardService::toLogItem)
@@ -134,7 +137,7 @@ public class DashboardService {
 
         return new Overview(today.toString(), rooms.count(), guests.size(), pending.size(), openHousekeeping,
                 passedToStaffToday,
-                pending, recent, passedToStaff, logItems, guests, testRuns());
+                pending, housekeeping, recent, passedToStaff, logItems, guests, testRuns());
     }
 
     /** One request with the checks behind the agent's decision, evaluated again now. */

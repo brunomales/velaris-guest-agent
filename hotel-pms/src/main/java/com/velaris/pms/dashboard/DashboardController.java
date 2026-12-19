@@ -70,6 +70,12 @@ public class DashboardController {
                 GuestNotifier.decisionText(q, note)));
     }
 
+    /** Housekeeping carried out. The guest is not messaged again: the agent already confirmed the request. */
+    @PostMapping("/dashboard/api/requests/{id}/done")
+    public DecisionResult done(@PathVariable Long id) {
+        return new DecisionResult(requests.complete(id, STAFF).getStatus().name(), false);
+    }
+
     // ---------- Items the agent passed to staff ----------
 
     @GetMapping("/dashboard/api/escalations/{auditId}")

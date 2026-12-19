@@ -174,6 +174,27 @@ public class GuestRequestService {
         return q;
     }
 
+    /** Staff carried out a housekeeping request. Marking it done twice changes nothing. */
+    @Transactional
+    public GuestRequest complete(Long requestId, String staff) {
+        requireStaff(staff);
+        GuestRequest q = findRequest(requestId);
+
+        if (q.getType() != RequestType.HOUSEKEEPING) {
+            throw BusinessRuleException.badRequest("NOT_HOUSEKEEPING", "Only housekeeping requests can be marked done");
+        }
+        if (q.getStatus() == RequestStatus.DONE) {
+            return q;
+        }
+        if (q.getStatus() != RequestStatus.OPEN) {
+            throw BusinessRuleException.conflict("NOT_OPEN", "Request is " + q.getStatus());
+        }
+
+        q.decide(RequestStatus.DONE, staff, null, now());
+        audit.record("staff:" + staff, "COMPLETE_REQUEST", q.getReservation().getId(), q.getId(), "DONE", q.getDetails());
+        return q;
+    }
+
     // ---------- Reading ----------
 
     @Transactional(readOnly = true)

@@ -20,6 +20,7 @@ public final class DashboardViews {
             long openHousekeeping,
             long passedToStaffToday,
             List<RequestItem> pending,
+            List<RequestItem> housekeeping,
             List<RequestItem> recent,
             List<LogItem> passedToStaff,
             List<LogItem> log,

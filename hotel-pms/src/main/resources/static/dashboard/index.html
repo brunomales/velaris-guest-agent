@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velaris · Staff dashboard</title>
+<link rel="stylesheet" href="dashboard.css?v=2">
+</head>
+<body>
+<div class="layout">
+  <nav class="side" aria-label="Main">
+    <div class="brand">Velaris</div>
+    <div class="brand-sub">Staff dashboard</div>
+    <a href="#overview" class="active">Overview</a>
+    <a href="#approvals">Approvals</a>
+    <a href="#log">Agent log</a>
+    <a href="#guests">Guests</a>
+    <a href="#tests">Tests and models</a>
+  </nav>
+
+  <main id="overview" class="main">
+    <div class="head">
+      <div>
+        <h1>Overview</h1>
+        <p class="muted" id="subtitle">Hotel Velaris</p>
+      </div>
+      <div class="status" id="status"><span class="dot" aria-hidden="true"></span><span id="status-text">Connecting…</span></div>
+    </div>
+
+    <div class="kpis">
+      <div class="card kpi"><div class="kpi-label">Guests in house</div><div class="kpi-value" id="kpi-inhouse">–</div><div class="kpi-sub" id="kpi-rooms"></div></div>
+      <div class="card kpi"><div class="kpi-label">Waiting for approval</div><div class="kpi-value amber" id="kpi-pending">–</div><div class="kpi-sub" id="kpi-oldest"></div></div>
+      <div class="card kpi"><div class="kpi-label">Open housekeeping</div><div class="kpi-value" id="kpi-housekeeping">–</div><div class="kpi-sub">done automatically by the agent</div></div>
+      <div class="card kpi"><div class="kpi-label">Last test run</div><div class="kpi-value green" id="kpi-tests">–</div><div class="kpi-sub" id="kpi-tests-sub"></div></div>
+    </div>
+
+    <section id="approvals" class="card">
+      <div class="card-head"><h2>Waiting for approval</h2><span class="muted small">Also sent to the Telegram staff group · click a request for details</span></div>
+      <div class="scroll"><table class="t">
+        <thead><tr><th scope="col" style="width:16%">Request</th><th scope="col" style="width:26%">Guest</th><th scope="col" style="width:34%">Details</th><th scope="col" style="width:12%">Waiting</th><th scope="col" style="width:12%"><span class="sr-only">Open</span></th></tr></thead>
+        <tbody id="pending-body"></tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Passed to staff</h2><span class="muted small">The agent could not or must not answer these · reply in Telegram</span></div>
+      <div class="scroll"><table class="t">
+        <thead><tr><th scope="col" style="width:12%">Time</th><th scope="col" style="width:22%">Booking</th><th scope="col" style="width:30%">Intent</th><th scope="col" style="width:36%">Decision</th></tr></thead>
+        <tbody id="staff-body"></tbody>
+      </table></div>
+    </section>
+
+    <section id="log" class="card">
+      <div class="card-head"><h2>Agent log</h2><span class="muted small">Decisions only. Guest messages are not stored.</span></div>
+      <div class="scroll"><table class="t">
+        <thead><tr><th scope="col" style="width:10%">Time</th><th scope="col" style="width:18%">Booking</th><th scope="col" style="width:26%">Intent / action</th><th scope="col" style="width:26%">Decision</th><th scope="col" style="width:20%">Rule / by</th></tr></thead>
+        <tbody id="log-body"></tbody>
+      </table></div>
+    </section>
+
+    <div class="row">
+      <section id="guests" class="card grow3">
+        <div class="card-head"><h2>Guests in house</h2></div>
+        <div class="scroll"><table class="t">
+          <thead><tr><th scope="col" style="width:14%">Room</th><th scope="col" style="width:40%">Guest</th><th scope="col" style="width:28%">Departure</th><th scope="col" style="width:18%">Check-out</th></tr></thead>
+          <tbody id="guests-body"></tbody>
+        </table></div>
+      </section>
+      <section id="tests" class="card grow2 pad">
+        <h2>Tests and models</h2>
+        <div id="tests-list" class="bars"></div>
+        <p class="muted small" id="tests-note">Latest run per setup, from tests/results.</p>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="backdrop" id="backdrop" hidden></div>
+<aside class="drawer" id="drawer" aria-labelledby="d-title" role="dialog" aria-modal="true" hidden>
+  <button type="button" class="close" id="d-close" aria-label="Close details">×</button>
+  <div class="eyebrow" id="d-eyebrow"></div>
+  <h2 id="d-title" class="d-title"></h2>
+  <p class="muted" id="d-meta"></p>
+  <section class="box">
+    <h3>What the agent checked</h3>
+    <ul class="checks" id="d-checks"></ul>
+    <p class="muted small" id="d-rule"></p>
+  </section>
+  <section id="d-actions" class="actions">
+    <label for="d-note" class="label">Note to the guest (optional)</label>
+    <textarea id="d-note" rows="3" maxlength="500"></textarea>
+    <div class="buttons">
+      <button type="button" class="btn approve" id="d-approve">Approve and tell the guest</button>
+      <button type="button" class="btn reject" id="d-reject">Reject</button>
+    </div>
+  </section>
+  <p class="result" id="d-result" role="status"></p>
+  <section>
+    <h3>History of this booking</h3>
+    <ul class="history" id="d-history"></ul>
+  </section>
+</aside>
+<script src="dashboard.js?v=2"></script>
+</body>
+</html>

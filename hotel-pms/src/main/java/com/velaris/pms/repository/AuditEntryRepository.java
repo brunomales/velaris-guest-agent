@@ -10,4 +10,7 @@ import com.velaris.pms.domain.AuditEntry;
 public interface AuditEntryRepository extends JpaRepository<AuditEntry, Long> {
 
     List<AuditEntry> findAllByOrderByIdDesc(Pageable pageable);
+
+    /** History of one booking, newest first (staff dashboard). */
+    List<AuditEntry> findTop20ByReservationIdOrderByIdDesc(String reservationId);
 }

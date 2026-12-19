@@ -1,0 +1,131 @@
+{
+  "name": "20 Notify guest",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "// A staff decision made on the dashboard: the hotel system asks n8n to tell the guest.\n// Only Telegram conversations (\"tg-<chat id>\") and plain text are accepted.\nconst esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst b = $input.first().json.body || {};\nconst m = String(b.conversationId || '').match(/^tg-(-?\\d+)$/);\nconst text = String(b.text || '').slice(0, 1500);\nif (!m || !text.trim()) {\n  throw new Error('Invalid notification: conversationId must be tg-<number> and text must not be empty');\n}\nreturn [{ json: { chatId: m[1], text: esc(text) } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -96,
+        -112
+      ],
+      "id": "97565149-c9e1-4584-9dcd-7007b0721f23",
+      "name": "Check message"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        -112
+      ],
+      "id": "856ce72c-ef50-49a4-9bbb-e72ce4fd31f5",
+      "name": "Send to guest",
+      "webhookId": "815d64e0-a22b-4c33-8e16-7d6b2c8c669a",
+      "credentials": {
+        "telegramApi": {
+          "id": "NyJYSIzAe4Evhuw8",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\": true}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        336,
+        -112
+      ],
+      "id": "4687dd5b-60ef-41ae-91aa-ee72f707c58c",
+      "name": "Respond OK"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "velaris-notify",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        -112
+      ],
+      "id": "eff0ce3b-876f-4777-b02d-6dd92e351fa6",
+      "name": "Notify webhook",
+      "webhookId": "1a8f28d7-0263-46ff-accf-fbcfd5a6e1a2",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GbS9CNhDPX5L36kl",
+          "name": "Velaris notify key"
+        }
+      },
+      "notes": "Called by the hotel system after a decision on the staff dashboard. Header X-Notify-Key."
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Check message": {
+      "main": [
+        [
+          {
+            "node": "Send to guest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to guest": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify webhook": {
+      "main": [
+        [
+          {
+            "node": "Check message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "517f1800-77b7-40a1-88d8-61aaa38aaec3",
+  "meta": {
+    "instanceId": "3d1c17d9e333203a90696b894f6406d82573c0005da5c44265b7fe9006d96f01"
+  },
+  "nodeGroups": [],
+  "id": "pkP1B8oRSj4U7j8b",
+  "tags": []
+}

@@ -1,0 +1,240 @@
+// Staff dashboard for the Velaris guest agent.
+// Reads /dashboard/api/overview every few seconds. All text from the server is inserted with
+// textContent (never innerHTML), so nothing a guest or a model wrote can run as code here.
+'use strict';
+
+const REFRESH_MS = 5000;
+const TZ = 'Europe/Zagreb';
+let openRequestId = null;
+
+// ---------- small helpers ----------
+
+function el(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null) continue;
+    if (k === 'class') node.className = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of children.flat()) {
+    if (c == null) continue;
+    node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return node;
+}
+
+const $ = id => document.getElementById(id);
+const time = iso => iso ? new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: TZ }) : '';
+const minutes = m => m < 1 ? 'just now' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+const words = s => String(s || '').toLowerCase().replace(/_/g, ' ');
+
+function fill(tbody, rows, colspan, emptyText) {
+  tbody.replaceChildren(...(rows.length ? rows : [el('tr', {}, el('td', { colspan, class: 'empty' }, emptyText))]));
+}
+
+async function api(path, options) {
+  const res = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, options));
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+  return body;
+}
+
+// ---------- labels ----------
+
+const DECISIONS = {
+  ANSWER_HANDBOOK: ['Answered from handbook', 'b-green'],
+  ANSWER_RESERVATION: ['Answered from booking', 'b-green'],
+  EXECUTE: ['Done by agent', 'b-green'],
+  REQUEST_APPROVAL: ['Asked staff', 'b-amber'],
+  ESCALATE: ['Passed to staff', 'b-amber'],
+  ESCALATE_URGENT: ['Urgent to staff', 'b-red'],
+  REFUSE: ['Refused', 'b-grey'],
+  ASK_IDENTITY: ['Asked for identity', 'b-grey'],
+  IDENTITY_CONFIRMED: ['Identity confirmed', 'b-grey'],
+  IDENTITY_FAILED: ['Identity not confirmed', 'b-amber'],
+  LOCKED: ['Locked (2 failed checks)', 'b-red'],
+  ASK_DETAILS: ['Asked for details', 'b-grey'],
+  SUCCESS: ['Success', 'b-green'],
+  APPROVED: ['Approved', 'b-green'],
+  REJECTED: ['Rejected', 'b-grey'],
+  PENDING_APPROVAL: ['Waiting for staff', 'b-amber'],
+  REJECTED_BY_RULE: ['Refused by rule', 'b-grey'],
+  DUPLICATE_IGNORED: ['Duplicate ignored', 'b-grey'],
+  FAILED: ['Failed', 'b-amber'],
+};
+const badge = code => {
+  const [label, cls] = DECISIONS[code] || [words(code), 'b-grey'];
+  return el('span', { class: `badge ${cls}` }, label);
+};
+const TYPES = { LATE_CHECKOUT: 'Late check-out', HOUSEKEEPING: 'Housekeeping' };
+// Test labels as written by tests/run.js -> the setups in tests/results/COMPARISON.md
+const setupName = label => /^C-/.test(label) ? 'C · DeepSeek triage and answers'
+  : /^B-/.test(label) ? 'B · local triage, DeepSeek answers'
+  : /^qwen/.test(label) ? 'A · local qwen3 4B' : label;
+const booking = e => [e.reservationId || 'not verified', e.conversation ? ` · ${e.conversation}` : ''].join('');
+
+// ---------- overview ----------
+
+function renderOverview(o) {
+  $('subtitle').textContent = `Hotel Velaris · ${new Date(o.today + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · updates every ${REFRESH_MS / 1000} s`;
+  $('kpi-inhouse').textContent = o.inHouse;
+  $('kpi-rooms').textContent = `of ${o.rooms} rooms`;
+  $('kpi-pending').textContent = o.pendingCount;
+  $('kpi-oldest').textContent = o.pending.length ? `oldest ${minutes(o.pending[0].waitingMinutes)}` : 'nothing waiting';
+  $('kpi-housekeeping').textContent = o.openHousekeeping;
+
+  fill($('pending-body'), o.pending.map(q => el('tr', {},
+    el('td', {}, el('button', { type: 'button', class: 'link', onclick: () => openDetail(q.id) }, TYPES[q.type] || words(q.type))),
+    el('td', {}, `${q.guestName} · room ${q.roomNumber}`, q.vip ? el('span', { class: 'vip' }, 'VIP') : null),
+    el('td', {}, q.details || ''),
+    el('td', {}, minutes(q.waitingMinutes)),
+    el('td', {}, el('button', { type: 'button', class: 'link', onclick: () => openDetail(q.id), 'aria-label': `Open request ${q.id}` }, 'Open →')),
+  )), 5, 'Nothing is waiting for approval.');
+
+  fill($('staff-body'), o.passedToStaff.map(e => el('tr', {},
+    el('td', {}, time(e.time)),
+    el('td', {}, booking(e)),
+    el('td', { class: 'mono' }, e.intent || ''),
+    el('td', {}, badge(e.outcome)),
+  )), 4, 'Nothing passed to staff recently.');
+
+  fill($('log-body'), o.log.map(e => {
+    const agent = e.action === 'AGENT_DECISION';
+    return el('tr', {},
+      el('td', { class: 'mono' }, time(e.time)),
+      el('td', {}, booking(e)),
+      el('td', { class: 'mono' }, agent ? (e.intent || '') : words(e.action)),
+      el('td', {}, badge(e.outcome)),
+      el('td', {}, agent ? (e.category || '') : e.actor),
+    );
+  }), 5, 'No agent activity yet.');
+
+  fill($('guests-body'), o.guests.map(g => el('tr', {},
+    el('td', {}, g.room),
+    el('td', {}, g.name, g.vip ? el('span', { class: 'vip' }, 'VIP') : null),
+    el('td', {}, g.departureRelative),
+    el('td', {}, g.checkoutTime),
+  )), 4, 'No guests in house.');
+
+  renderTests(o.tests);
+}
+
+function renderTests(runs) {
+  if (!runs.length) {
+    $('kpi-tests').textContent = '–';
+    $('tests-list').replaceChildren(el('p', { class: 'muted small' }, 'No test results found.'));
+    return;
+  }
+  const latest = runs[0];
+  $('kpi-tests').textContent = `${latest.casesPassed}/${latest.cases}`;
+  $('kpi-tests-sub').textContent = `${setupName(latest.label)} · median ${latest.medianSeconds} s`;
+  const perLabel = new Map();
+  for (const r of runs) if (!perLabel.has(r.label)) perLabel.set(r.label, r);   // newest first
+  $('tests-list').replaceChildren(...[...perLabel.values()].map(r => {
+    const pct = r.cases ? Math.round(100 * r.casesPassed / r.cases) : 0;
+    return el('div', {},
+      el('div', { class: 'bar-line' }, el('span', {}, setupName(r.label)), el('strong', {}, `${r.casesPassed}/${r.cases}`)),
+      el('div', { class: `bar${r === latest ? ' best' : ''}`, role: 'img', 'aria-label': `${pct}% passed` }, el('div', { style: `width:${pct}%` })),
+    );
+  }));
+}
+
+async function refresh() {
+  try {
+    renderOverview(await api('/dashboard/api/overview'));
+    $('status').className = 'status ok';
+    $('status-text').textContent = `Hotel system online · ${time(new Date().toISOString())}`;
+  } catch (e) {
+    $('status').className = 'status err';
+    $('status-text').textContent = `Hotel system not reachable (${e.message})`;
+  }
+}
+
+// ---------- request detail (drawer) ----------
+
+const CHECK_OK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E6B3A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+const CHECK_NO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A12B2B" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+function icon(ok) {
+  const span = el('span', {});
+  span.innerHTML = ok ? CHECK_OK : CHECK_NO;   // fixed markup, no server data
+  return span.firstChild;
+}
+
+async function openDetail(id) {
+  openRequestId = id;
+  $('d-result').textContent = '';
+  $('d-result').className = 'result';
+  $('d-note').value = '';
+  try {
+    renderDetail(await api(`/dashboard/api/requests/${id}`));
+    $('backdrop').hidden = false;
+    $('drawer').hidden = false;
+    $('d-close').focus();
+  } catch (e) {
+    alertStatus(`Could not open request: ${e.message}`);
+  }
+}
+
+function renderDetail(d) {
+  const q = d.request;
+  const waiting = q.status === 'PENDING_APPROVAL';
+  $('d-eyebrow').textContent = `${TYPES[q.type] || words(q.type)} · ${waiting ? `waiting ${minutes(q.waitingMinutes)}` : words(q.status)}`;
+  $('d-title').textContent = q.type === 'LATE_CHECKOUT'
+    ? `${q.guestName} asks to check out at ${q.requestedTime}`
+    : `${q.guestName}: ${q.details}`;
+  $('d-meta').textContent = [`Room ${q.roomNumber}`, d.roomType, `departure ${d.departureRelative}`,
+    d.breakfastIncluded ? 'breakfast included' : 'no breakfast', d.channel, d.ratePlan,
+    d.price ? `price ${d.price}` : null, q.vip ? 'VIP' : null].filter(Boolean).join(' · ');
+  $('d-checks').replaceChildren(...d.checks.map(c => el('li', {}, icon(c.ok), c.label)));
+  $('d-rule').textContent = `Rule: ${d.rule} · request #${q.id}`;
+  $('d-actions').hidden = !waiting;
+  if (!waiting) {
+    $('d-result').textContent = q.decidedBy ? `${words(q.status)} by ${q.decidedBy}${q.decisionNote ? ` · note: ${q.decisionNote}` : ''}` : '';
+  }
+  $('d-history').replaceChildren(...d.history.map(e => el('li', {},
+    `${time(e.time)} · ${e.action === 'AGENT_DECISION' ? (e.intent || 'agent') : words(e.action)} → ${(DECISIONS[e.outcome] || [words(e.outcome)])[0]}`)));
+}
+
+async function decide(action) {
+  const id = openRequestId;
+  const buttons = [$('d-approve'), $('d-reject')];
+  buttons.forEach(b => { b.disabled = true; });
+  try {
+    const r = await api(`/dashboard/api/requests/${id}/${action}`, {
+      method: 'POST', body: JSON.stringify({ note: $('d-note').value.trim() || null }),
+    });
+    renderDetail(await api(`/dashboard/api/requests/${id}`));
+    $('d-result').className = r.guestNotified ? 'result ok' : 'result err';
+    $('d-result').textContent = `${words(r.status)}. ${r.guestNotified ? 'The guest was told in Telegram.' : 'The guest could NOT be told automatically: please contact them.'}`;
+    refresh();
+  } catch (e) {
+    $('d-result').className = 'result err';
+    $('d-result').textContent = e.message === 'ROOM_BOOKED_ON_DEPARTURE_DAY'
+      ? 'Not possible any more: the room has been booked for the departure day.'
+      : `Not possible: ${e.message}`;
+  } finally {
+    buttons.forEach(b => { b.disabled = false; });
+  }
+}
+
+function closeDetail() {
+  $('drawer').hidden = true;
+  $('backdrop').hidden = true;
+  openRequestId = null;
+}
+
+function alertStatus(text) {
+  $('status').className = 'status err';
+  $('status-text').textContent = text;
+}
+
+$('d-approve').addEventListener('click', () => decide('approve'));
+$('d-reject').addEventListener('click', () => decide('reject'));
+$('d-close').addEventListener('click', closeDetail);
+$('backdrop').addEventListener('click', closeDetail);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('drawer').hidden) closeDetail(); });
+
+refresh();
+setInterval(refresh, REFRESH_MS);

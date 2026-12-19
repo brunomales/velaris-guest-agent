@@ -35,9 +35,15 @@ services:
       - KNOWLEDGE_DIR=/app/knowledge-base
       - POLICY_FILE=/app/policy/policy.json
       - TZ=Europe/Zagreb
+      - DASHBOARD_USER=${DASHBOARD_USER:-reception}
+      - DASHBOARD_PASSWORD=${DASHBOARD_PASSWORD}
+      - NOTIFY_KEY=${NOTIFY_KEY}
+      - N8N_NOTIFY_URL=http://n8n:5678/webhook/velaris-notify
+      - TEST_RESULTS_DIR=/app/test-results
     volumes:
       - ./knowledge-base:/app/knowledge-base:ro
       - ./policy:/app/policy:ro
+      - ./tests/results:/app/test-results:ro
 
   tests:
     image: node:22-alpine

@@ -16,6 +16,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, String
 
     long countByStatus(ReservationStatus status);
 
+    List<Reservation> findByStatus(ReservationStatus status);
+
     /** The reservation of the guest currently staying in a room (status CHECKED_IN). */
     Optional<Reservation> findFirstByRoom_NumberAndStatus(String roomNumber, ReservationStatus status);
 

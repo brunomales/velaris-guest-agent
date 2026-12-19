@@ -1,0 +1,109 @@
+package com.velaris.pms.dashboard;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+/** What the staff dashboard receives. Staff see more than the agent (they are verified people), but still no emails. */
+public final class DashboardViews {
+
+    private DashboardViews() {
+    }
+
+    public record Overview(
+            String today,
+            long rooms,
+            long inHouse,
+            long pendingCount,
+            long openHousekeeping,
+            List<RequestItem> pending,
+            List<RequestItem> recent,
+            List<LogItem> passedToStaff,
+            List<LogItem> log,
+            List<GuestItem> guests,
+            List<TestRun> tests) {
+    }
+
+    public record RequestItem(
+            Long id,
+            String type,
+            String status,
+            String reservationId,
+            String roomNumber,
+            String guestName,
+            boolean vip,
+            String details,
+            String requestedTime,
+            Instant createdAt,
+            long waitingMinutes,
+            String decidedBy,
+            Instant decidedAt,
+            String decisionNote) {
+    }
+
+    /** One audit entry. For agent decisions the intent and policy category are taken out of the details. */
+    public record LogItem(
+            Long id,
+            Instant time,
+            String actor,
+            String action,
+            String reservationId,
+            Long requestId,
+            String outcome,
+            String intent,
+            String category,
+            String conversation,
+            String details) {
+    }
+
+    public record GuestItem(
+            String room,
+            String name,
+            boolean vip,
+            String reservationId,
+            LocalDate departure,
+            String departureRelative,
+            String checkoutTime) {
+    }
+
+    public record Check(String label, boolean ok) {
+    }
+
+    public record RequestDetail(
+            RequestItem request,
+            String roomType,
+            String departureRelative,
+            boolean breakfastIncluded,
+            String ratePlan,
+            String channel,
+            String price,
+            String rule,
+            List<Check> checks,
+            List<LogItem> history) {
+    }
+
+    public record DecisionResult(String status, boolean guestNotified) {
+    }
+
+    public record TestRun(
+            String label,
+            String runId,
+            String date,
+            int cases,
+            int casesPassed,
+            String intentAccuracy,
+            double medianSeconds) {
+    }
+
+    /** The "summary" part of a file in tests/results/ (written by tests/run.js). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record ResultFile(Summary summary) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Summary(String label, String runId, String date, int cases, int casesPassed,
+                   String intentAccuracy, double medianSeconds) {
+    }
+}

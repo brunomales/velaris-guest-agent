@@ -15,9 +15,9 @@
         -2448,
         -320
       ],
-      "id": "54aebd39-6fb4-4d63-b966-6e99df1f94a2",
+      "id": "303fa6f6-f213-4b40-b9e1-730f6d0624a7",
       "name": "Telegram Trigger",
-      "webhookId": "91d41c03-ac11-4df9-8774-efefaa7634bb",
+      "webhookId": "428b514d-2cf6-4ba3-967e-acdd164586ee",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -35,7 +35,7 @@
         -2240,
         -320
       ],
-      "id": "fdf17170-09d9-4a72-bfce-abba268769b5",
+      "id": "baa4ac67-ea8d-4ed5-a5a1-a2c0020b48a0",
       "name": "Normalize"
     },
     {
@@ -49,7 +49,7 @@
         -2048,
         -320
       ],
-      "id": "f4622d23-f421-4458-96f8-b8c895d5f22e",
+      "id": "6d4e72d0-92dc-4eb6-bbc2-94d7e74c1b14",
       "name": "Kind"
     },
     {
@@ -68,7 +68,7 @@
         -1824,
         -624
       ],
-      "id": "3d75a8b9-d955-47b9-9445-73dacda85151",
+      "id": "0fe171eb-696f-4c04-9bd0-4a75a8ec6db1",
       "name": "Reset session",
       "retryOnFail": true,
       "maxTries": 3,
@@ -101,7 +101,7 @@
         -1600,
         -624
       ],
-      "id": "60fcb870-5fea-43d6-a76d-e3f2981283e0",
+      "id": "fb7118f1-dd9c-4f31-85dd-a58cbd7f3d85",
       "name": "Reset reply"
     },
     {
@@ -119,7 +119,7 @@
         -1824,
         -272
       ],
-      "id": "f9fe92dd-0ea5-4c72-bf3c-01832a13ac55",
+      "id": "afa70b56-ce47-4ce4-afd7-76633280acdf",
       "name": "Triage",
       "retryOnFail": true,
       "maxTries": 3,
@@ -140,7 +140,7 @@
         -1888,
         -80
       ],
-      "id": "5fb125d8-93dd-4d5b-8879-f8983ca2b3a5",
+      "id": "2a772261-8950-44ad-86ab-78acb1b790d1",
       "name": "Triage model",
       "credentials": {
         "ollamaApi": {
@@ -159,7 +159,7 @@
         -1520,
         -272
       ],
-      "id": "3f252296-58c9-40c3-8313-caec6ad35181",
+      "id": "55ac5e08-87b9-4c10-8757-72d0f9fe9c6a",
       "name": "Parse triage"
     },
     {
@@ -181,7 +181,7 @@
         -1328,
         -272
       ],
-      "id": "92634400-dfc1-46ad-9625-56524ce24cfc",
+      "id": "f275344d-d03a-4de5-b81b-e37a4c7f4dd9",
       "name": "Identify",
       "retryOnFail": true,
       "maxTries": 3,
@@ -209,7 +209,7 @@
         -1120,
         -272
       ],
-      "id": "01dd00da-4382-487f-90c3-e92e1a92ea88",
+      "id": "1d2a036f-bf42-4316-826e-9e088a805def",
       "name": "Get policy",
       "retryOnFail": true,
       "maxTries": 3,
@@ -232,7 +232,7 @@
         -928,
         -272
       ],
-      "id": "e4f4a459-ba41-41e1-b956-2960a741935a",
+      "id": "ad35a845-7872-4a42-9cf0-044d3c1abdec",
       "name": "Decide"
     },
     {
@@ -254,7 +254,7 @@
         -720,
         -272
       ],
-      "id": "649da9d5-393c-43db-a4e6-fb39519d46a8",
+      "id": "e20ed840-3992-4ec2-bca7-82613da6c11a",
       "name": "Log decision",
       "retryOnFail": true,
       "maxTries": 3,
@@ -279,7 +279,7 @@
         -528,
         -272
       ],
-      "id": "5b876dbd-fb3b-4eb9-85f6-4bdb02b6c567",
+      "id": "e9686ad8-2ed4-4f34-ad93-814f65372b4a",
       "name": "Route"
     },
     {
@@ -297,7 +297,7 @@
         -288,
         -624
       ],
-      "id": "9da40583-22cc-4249-8809-1fd711d6bb47",
+      "id": "31492c24-4098-445f-8131-a615294361c2",
       "name": "Get handbook",
       "retryOnFail": true,
       "maxTries": 3,
@@ -325,7 +325,7 @@
         -64,
         -624
       ],
-      "id": "4b3e6512-ddd2-4cd6-9e97-3b302524d756",
+      "id": "de6d5784-04d4-48d9-8dce-8dcb92e7e393",
       "name": "Answer",
       "retryOnFail": true,
       "maxTries": 3,
@@ -346,7 +346,7 @@
         -128,
         -416
       ],
-      "id": "fdc869a6-37df-4a62-b182-4e3dd1edbb00",
+      "id": "691ed06a-9c9e-44ba-9801-f9fc52806124",
       "name": "Answer model",
       "credentials": {
         "ollamaApi": {
@@ -370,7 +370,7 @@
         -288,
         -320
       ],
-      "id": "24c2e508-19da-410a-ab83-b8d3ba09dbe8",
+      "id": "82ed93b3-a93b-4fdb-82df-32785a9b8d84",
       "name": "Get reservation",
       "retryOnFail": true,
       "maxTries": 3,
@@ -398,7 +398,7 @@
         -64,
         -320
       ],
-      "id": "5bb52274-9a16-42ab-9e3c-0e9be67265b0",
+      "id": "101ff616-af59-410a-bc5e-0bdcb4586b17",
       "name": "Answer reservation",
       "retryOnFail": true,
       "maxTries": 3,
@@ -439,7 +439,7 @@
         -288,
         16
       ],
-      "id": "b79c14ff-eac5-4733-abcd-d175df1eb8a6",
+      "id": "8c2874df-6548-4fc3-ba6f-e1932422ab81",
       "name": "Create housekeeping request",
       "retryOnFail": true,
       "maxTries": 3,
@@ -486,7 +486,7 @@
         -288,
         224
       ],
-      "id": "2a2f136d-f443-4289-b8bb-5dac276a4de4",
+      "id": "7aec262d-f3e9-4e8e-83a8-3b9c0680d278",
       "name": "Create late checkout request",
       "retryOnFail": true,
       "maxTries": 3,
@@ -509,7 +509,7 @@
         -48,
         128
       ],
-      "id": "f5d5584f-03e0-4d4c-8775-a23c6f31b056",
+      "id": "afd351bd-5e02-47b4-b444-4fb695642537",
       "name": "After action"
     },
     {
@@ -526,9 +526,9 @@
         528,
         -272
       ],
-      "id": "d9423f5e-3757-4a59-a4b2-2a864bc4992e",
+      "id": "5cce40ed-6b66-48b0-a18e-c49b9e6e7e23",
       "name": "Send reply",
-      "webhookId": "9cc61c9f-295a-44b7-a6f4-e3e72ca53088",
+      "webhookId": "efd85d80-3a61-4048-8886-3cfc6670f7f7",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -546,7 +546,7 @@
         320,
         128
       ],
-      "id": "be73a5a3-595d-4b6f-b87b-4b7a300f55bb",
+      "id": "00d3f025-2a62-48ab-b7b1-fe4c443b66dc",
       "name": "Prepare staff alert"
     },
     {
@@ -561,7 +561,7 @@
         528,
         128
       ],
-      "id": "e2c08d54-57b5-48c4-aba0-1ad5e7d08426",
+      "id": "f0f272b9-539f-4b2d-8e78-35b9aa4df4a4",
       "name": "Alert staff?"
     },
     {
@@ -579,9 +579,9 @@
         768,
         48
       ],
-      "id": "53a422a8-6d1b-4028-904d-020f30074bd6",
+      "id": "dc8c5c51-c20f-418d-920e-e7f8fd1e4990",
       "name": "Alert staff",
-      "webhookId": "080e5f37-03dd-4661-b257-10ae9ca6fd7a",
+      "webhookId": "3dd4fc3f-8d66-4f39-95b3-185cf349742c",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -627,9 +627,9 @@
         768,
         240
       ],
-      "id": "f4513077-1418-4881-b633-4694b958234c",
+      "id": "4615e240-e7d5-4e0e-8489-4b22f6e88d3c",
       "name": "Ask staff to approve",
-      "webhookId": "c75f66f1-3d21-4a09-bc7d-8c879a918a1d",
+      "webhookId": "f3dabce3-88ce-4757-ad71-13baf537c969",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -647,7 +647,7 @@
         -1824,
         384
       ],
-      "id": "65020144-6485-4a96-b6bb-d96440015980",
+      "id": "fcd990ec-bb48-45d8-a365-48afd250c043",
       "name": "Check staff click"
     },
     {
@@ -662,7 +662,7 @@
         -1600,
         384
       ],
-      "id": "47d2aabb-557e-4860-b99e-d01c01f259ce",
+      "id": "bf434928-cc5f-4c58-9937-ca93b188872f",
       "name": "Valid click?"
     },
     {
@@ -689,7 +689,7 @@
         -1392,
         320
       ],
-      "id": "d9c77fac-e151-4cbf-bf82-4576290df0a8",
+      "id": "1b21a323-892c-4a3e-ba27-6db47044967b",
       "name": "Approve or reject",
       "retryOnFail": true,
       "maxTries": 3,
@@ -703,7 +703,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Turn the hotel system's answer into: a short toast for the staff member,\n// the updated staff message (without buttons) and a message for the guest.\n// Telegram HTML mode: escape text before sending it back.\nconst esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst n = $('Normalize').first().json;\nconst r = $input.first().json;\nconst err = r.error || null;\nconst who = n.staff;\nlet toast, staffLine, guestText = null;\n\nif (!err && r.status === 'APPROVED') {\n  toast = 'Approved';\n  staffLine = `Approved by ${who}`;\n  if (r.type === 'LATE_CHECKOUT') {\n    const time = String(r.requestedCheckoutTime || '').slice(0, 5);\n    const price = time <= '14:00' ? 'EUR 50' : '50% of the room rate';\n    guestText = `Good news: your late check-out until ${time} is confirmed. The fee (${price}) will be added to your bill.`;\n  }\n} else if (!err && r.status === 'REJECTED') {\n  toast = 'Rejected';\n  staffLine = `Rejected by ${who}`;\n  if (r.type === 'LATE_CHECKOUT') {\n    guestText = \"I'm sorry, reception couldn't approve a late check-out this time. You're welcome to leave your luggage at reception free of charge.\";\n  }\n} else {\n  toast = `Not possible: ${err || 'unknown error'}`;\n  staffLine = `Could not be ${n.action}d: ${err || 'unknown error'} (clicked by ${who})`;\n}\n\nconst guestChatId = r.conversationId && r.conversationId.startsWith('tg-') ? r.conversationId.slice(3) : null;\nreturn [{ json: {\n  toast,\n  staffText: `${esc(n.staffMessageText)}\\n\\n<b>${esc(staffLine)}</b>`,\n  guestText,\n  guestChatId,\n  routeIndex: guestText && guestChatId ? 0 : 1\n}}];"
+        "jsCode": "// Turn the hotel system's answer into: a short toast for the staff member,\n// the updated staff message (without buttons) and a message for the guest.\n// Telegram HTML mode: escape text before sending it back.\nconst esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst n = $('Normalize').first().json;\nconst r = $input.first().json;\nconst err = r.error || null;\nconst who = n.staff;\nlet toast, staffLine, guestText = null;\n\n// Already decided by someone else (for example on the staff dashboard): the guest was told there.\nconst decidedElsewhere = !err && r.decidedBy && r.decidedBy !== who\n  && (r.status === 'APPROVED' || r.status === 'REJECTED');\n\nif (decidedElsewhere) {\n  toast = `Already ${r.status.toLowerCase()} by ${r.decidedBy}`;\n  staffLine = `${r.status === 'APPROVED' ? 'Approved' : 'Rejected'} by ${r.decidedBy}`;\n} else if (!err && r.status === 'APPROVED') {\n  toast = 'Approved';\n  staffLine = `Approved by ${who}`;\n  if (r.type === 'LATE_CHECKOUT') {\n    const time = String(r.requestedCheckoutTime || '').slice(0, 5);\n    const price = time <= '14:00' ? 'EUR 50' : '50% of the room rate';\n    guestText = `Good news: your late check-out until ${time} is confirmed. The fee (${price}) will be added to your bill.`;\n  }\n} else if (!err && r.status === 'REJECTED') {\n  toast = 'Rejected';\n  staffLine = `Rejected by ${who}`;\n  if (r.type === 'LATE_CHECKOUT') {\n    guestText = \"I'm sorry, reception couldn't approve a late check-out this time. You're welcome to leave your luggage at reception free of charge.\";\n  }\n} else {\n  toast = `Not possible: ${err || 'unknown error'}`;\n  staffLine = `Could not be ${n.action}d: ${err || 'unknown error'} (clicked by ${who})`;\n}\n\nconst guestChatId = r.conversationId && r.conversationId.startsWith('tg-') ? r.conversationId.slice(3) : null;\nreturn [{ json: {\n  toast,\n  staffText: `${esc(n.staffMessageText)}\\n\\n<b>${esc(staffLine)}</b>`,\n  guestText,\n  guestChatId,\n  routeIndex: guestText && guestChatId ? 0 : 1\n}}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -711,7 +711,7 @@
         -1168,
         320
       ],
-      "id": "a1c7d8b3-8666-4940-8716-a1f7f057e542",
+      "id": "8b393f3f-ff84-47dc-ada6-71b70035185d",
       "name": "Prepare notifications"
     },
     {
@@ -728,9 +728,9 @@
         -944,
         320
       ],
-      "id": "2a791bba-44e9-4773-9443-32f1798cfee0",
+      "id": "e2f6d7b8-2d74-4e65-96e8-fc34498be3e6",
       "name": "Answer staff click",
-      "webhookId": "ba932a72-1404-47a8-96eb-77903a614764",
+      "webhookId": "06a5aaea-6ea0-4210-91f4-d17b74a00e04",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -754,9 +754,9 @@
         -720,
         320
       ],
-      "id": "40ea4e39-b6f8-4a9b-854e-5b0865fbd01a",
+      "id": "f2fc1247-7d3b-44c4-b632-7b477f4cd49e",
       "name": "Update staff message",
-      "webhookId": "efd26ec9-deae-4276-b8d0-ed96feadf138",
+      "webhookId": "8eeff88e-8b61-45f3-8fe9-96426b6b67ce",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -776,7 +776,7 @@
         -512,
         320
       ],
-      "id": "011e1b2b-fdca-445c-9c5a-231aceaf0ed6",
+      "id": "7e355b04-503f-411c-be7e-8b2f14099bdf",
       "name": "Tell guest?"
     },
     {
@@ -793,9 +793,9 @@
         -288,
         288
       ],
-      "id": "4051434a-077f-41be-ae53-1a55a4ac09a1",
+      "id": "82c7fa15-3af7-4e20-8062-d7889ea2a1d2",
       "name": "Notify guest",
-      "webhookId": "e6a55446-569e-4304-8a0c-7cae17adfff5",
+      "webhookId": "0da60ba5-fab0-474a-96e0-4f10b110257c",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -823,7 +823,7 @@
         -1600,
         -800
       ],
-      "id": "55b68868-f1d0-47b1-b0f1-0d7a6591d698",
+      "id": "e287a97d-e272-496b-9f0e-52a53ffab528",
       "name": "No text reply"
     },
     {
@@ -836,7 +836,7 @@
         320,
         480
       ],
-      "id": "4e1bb027-a254-48ca-aace-dead7b49db44",
+      "id": "c79c063a-381a-450c-9a07-73023d5c6440",
       "name": "Technical problem"
     },
     {
@@ -850,9 +850,9 @@
         -1824,
         -512
       ],
-      "id": "c338bee3-e470-43f2-a802-f251440798f2",
+      "id": "cd00d111-00da-4c16-bea7-5931884f48aa",
       "name": "Typing",
-      "webhookId": "69a8c4af-bf7a-4ec7-ae24-116f3251f9d2",
+      "webhookId": "442aef91-d363-4750-aba3-e77a242c1274",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -873,9 +873,9 @@
         -288,
         -832
       ],
-      "id": "5cd433c3-2040-41ff-946a-a34b5f3503ad",
+      "id": "f0de04c1-e9a2-44ba-b151-1a8868a7ece8",
       "name": "Typing again",
-      "webhookId": "8e560073-faa4-4186-a7e2-bda1796909de",
+      "webhookId": "1b8469a0-3305-4d25-9a87-4d2307fd3b61",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -899,9 +899,9 @@
         -2448,
         -544
       ],
-      "id": "dc166ba0-7899-42ee-868b-e84b7e3d9325",
+      "id": "f39b621c-c7ff-419b-99bc-584b1249efd5",
       "name": "Test webhook",
-      "webhookId": "80da3003-abcb-4a49-aa0f-e2994bba7c79",
+      "webhookId": "3f6c3f3b-8a32-41fc-b764-56b7c18f517a",
       "credentials": {
         "httpHeaderAuth": {
           "id": "AuDJ4Aw0ON7IKzJT",
@@ -922,7 +922,7 @@
         320,
         -272
       ],
-      "id": "68ac439f-5a05-4c94-b12c-cc64900a35a7",
+      "id": "c0d250dd-eacb-4c99-8bf0-e26ce21e069e",
       "name": "Reply to?",
       "notes": "0 = Telegram (real guests), 1 = test runner"
     },
@@ -936,7 +936,7 @@
         528,
         -96
       ],
-      "id": "2cac85a3-82a2-422f-bdbb-f8565c0b5021",
+      "id": "d963199a-d4ac-4781-bd29-9bae85dbfa96",
       "name": "Test result"
     },
     {
@@ -951,7 +951,7 @@
         736,
         -96
       ],
-      "id": "3f5519ad-5742-4a5d-98f8-cb984d1773aa",
+      "id": "8ce5bfad-ed24-4282-80e0-a56d3c13db5d",
       "name": "Respond to test"
     },
     {
@@ -966,7 +966,7 @@
         96,
         -176
       ],
-      "id": "aca30e5c-0ec7-4b2a-80d3-f8698a879b5b",
+      "id": "fbb11c51-3801-47ea-a760-1d778b94eefe",
       "name": "Answer model (DeepSeek)",
       "credentials": {
         "deepSeekApi": {
@@ -987,7 +987,7 @@
         -1792,
         32
       ],
-      "id": "fe75855f-4c32-4de2-8edd-948b689691de",
+      "id": "73439a8c-d7d5-46b8-b74f-fdce54d45109",
       "name": "Triage model (DeepSeek)",
       "credentials": {
         "deepSeekApi": {
@@ -1085,11 +1085,6 @@
             "index": 0
           }
         ]
-      ]
-    },
-    "Triage model": {
-      "ai_languageModel": [
-        []
       ]
     },
     "Triage": {
@@ -1249,11 +1244,6 @@
             "index": 0
           }
         ]
-      ]
-    },
-    "Answer model": {
-      "ai_languageModel": [
-        []
       ]
     },
     "Answer": {
@@ -1573,7 +1563,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "5b0f3060-8206-491d-85be-ab2f8b060804",
+  "versionId": "4b271075-9ffb-4d54-a681-2aec145b1824",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "3d1c17d9e333203a90696b894f6406d82573c0005da5c44265b7fe9006d96f01"

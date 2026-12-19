@@ -90,6 +90,22 @@ public final class DashboardViews {
     public record DecisionResult(String status, boolean guestNotified) {
     }
 
+    /** Something the agent passed to staff, with what staff have done about it on the dashboard. */
+    public record EscalationDetail(
+            LogItem item,
+            String guestName,
+            String roomNumber,
+            boolean vip,
+            boolean handled,
+            List<StaffReply> replies) {
+    }
+
+    public record StaffReply(Instant time, String by, String text, boolean delivered) {
+    }
+
+    public record EscalationResult(boolean handled, boolean guestNotified) {
+    }
+
     public record TestRun(
             String label,
             String runId,

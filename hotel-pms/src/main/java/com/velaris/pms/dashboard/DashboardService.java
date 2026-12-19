@@ -70,11 +70,13 @@ public class DashboardService {
     private final LateCheckoutService lateCheckout;
     private final ObjectMapper mapper;
     private final Path resultsDir;
+    private final EscalationService escalations;
 
     public DashboardService(Clock clock, RoomRepository rooms, ReservationRepository reservations,
                             GuestRequestRepository requests, AuditEntryRepository auditEntries,
                             LateCheckoutService lateCheckout, ObjectMapper mapper,
-                            @Value("${hotel.test-results-dir:../tests/results}") String resultsDir) {
+                            @Value("${hotel.test-results-dir:../tests/results}") String resultsDir,
+                            EscalationService escalations) {
         this.clock = clock;
         this.rooms = rooms;
         this.reservations = reservations;
@@ -83,6 +85,7 @@ public class DashboardService {
         this.lateCheckout = lateCheckout;
         this.mapper = mapper;
         this.resultsDir = Path.of(resultsDir);
+        this.escalations = escalations;
     }
 
     @Transactional(readOnly = true)
@@ -108,7 +111,7 @@ public class DashboardService {
         List<LogItem> logItems = auditEntries.findAllByOrderByIdDesc(PageRequest.of(0, LOG_SIZE)).stream()
                 .map(DashboardService::toLogItem)
                 .toList();
-        List<LogItem> passedToStaff = logItems.stream().filter(DashboardService::passedToStaff).toList();
+        List<LogItem> passedToStaff = escalations.open();
 
         List<GuestItem> guests = reservations.findByStatus(ReservationStatus.CHECKED_IN).stream()
                 .sorted(Comparator.comparing((Reservation r) -> r.getRoom().getNumber()))

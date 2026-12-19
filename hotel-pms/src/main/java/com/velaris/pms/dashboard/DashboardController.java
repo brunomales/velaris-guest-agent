@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.velaris.pms.dashboard.DashboardViews.DecisionResult;
+import com.velaris.pms.dashboard.DashboardViews.EscalationDetail;
+import com.velaris.pms.dashboard.DashboardViews.EscalationResult;
 import com.velaris.pms.dashboard.DashboardViews.Overview;
 import com.velaris.pms.dashboard.DashboardViews.RequestDetail;
 import com.velaris.pms.domain.GuestRequest;
@@ -27,11 +29,14 @@ public class DashboardController {
     private final DashboardService dashboard;
     private final GuestRequestService requests;
     private final GuestNotifier notifier;
+    private final EscalationService escalations;
 
-    public DashboardController(DashboardService dashboard, GuestRequestService requests, GuestNotifier notifier) {
+    public DashboardController(DashboardService dashboard, GuestRequestService requests, GuestNotifier notifier,
+                               EscalationService escalations) {
         this.dashboard = dashboard;
         this.requests = requests;
         this.notifier = notifier;
+        this.escalations = escalations;
     }
 
     @GetMapping({"/dashboard", "/dashboard/"})
@@ -65,6 +70,26 @@ public class DashboardController {
                 GuestNotifier.decisionText(q, note)));
     }
 
+    // ---------- Items the agent passed to staff ----------
+
+    @GetMapping("/dashboard/api/escalations/{auditId}")
+    public EscalationDetail escalation(@PathVariable Long auditId) {
+        return escalations.detail(auditId);
+    }
+
+    @PostMapping("/dashboard/api/escalations/{auditId}/reply")
+    public EscalationResult reply(@PathVariable Long auditId, @RequestBody ReplyBody body) {
+        return escalations.reply(auditId, STAFF, body.text(), body.markHandled());
+    }
+
+    @PostMapping("/dashboard/api/escalations/{auditId}/handled")
+    public EscalationResult handled(@PathVariable Long auditId) {
+        return escalations.handle(auditId, STAFF);
+    }
+
     public record NoteBody(String note) {
+    }
+
+    public record ReplyBody(String text, boolean markHandled) {
     }
 }

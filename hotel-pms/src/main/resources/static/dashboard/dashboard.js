@@ -63,11 +63,16 @@ const DECISIONS = {
   REJECTED_BY_RULE: ['Refused by rule', 'b-grey'],
   DUPLICATE_IGNORED: ['Duplicate ignored', 'b-grey'],
   FAILED: ['Failed', 'b-amber'],
+  SENT: ['Reply sent', 'b-green'],
+  NOT_SENT: ['Reply not delivered', 'b-red'],
+  HANDLED: ['Handled', 'b-green'],
 };
 const badge = code => {
   const [label, cls] = DECISIONS[code] || [words(code), 'b-grey'];
   return el('span', { class: `badge ${cls}` }, label);
 };
+const staffBadge = e => e.urgent ? badge('ESCALATE_URGENT')
+  : e.staffAlert && e.outcome === 'REFUSE' ? badge('REFUSED_TOLD') : badge(e.outcome);
 const TYPES = { LATE_CHECKOUT: 'Late check-out', HOUSEKEEPING: 'Housekeeping' };
 // Test labels as written by tests/run.js -> the setups in tests/results/COMPARISON.md
 const setupName = label => /^C-/.test(label) ? 'C · DeepSeek triage and answers'
@@ -98,12 +103,13 @@ function renderOverview(o) {
     el('td', {}, el('button', { type: 'button', class: 'review', onclick: e => { e.stopPropagation(); openDetail(q.id); }, 'aria-label': `Review request ${q.id}` }, 'Review')),
   )), 5, 'Nothing is waiting for approval.');
 
-  fill($('staff-body'), o.passedToStaff.map(e => el('tr', {},
+  fill($('staff-body'), o.passedToStaff.map(e => el('tr', { class: 'clickable-red', onclick: () => openEscalation(e.id) },
     el('td', {}, time(e.time)),
     el('td', {}, booking(e)),
     el('td', { class: 'mono' }, e.intent || ''),
-    el('td', {}, e.urgent ? badge('ESCALATE_URGENT') : e.outcome === 'REFUSE' ? badge('REFUSED_TOLD') : badge(e.outcome)),
-  )), 4, 'Nothing passed to staff recently.');
+    el('td', {}, staffBadge(e)),
+    el('td', {}, el('button', { type: 'button', class: 'respond', onclick: ev => { ev.stopPropagation(); openEscalation(e.id); }, 'aria-label': `Respond to item ${e.id}` }, 'Respond')),
+  )), 5, 'Nothing open. Everything passed to staff has been handled.');
 
   fill($('log-body'), o.log.map(e => {
     const agent = e.action === 'AGENT_DECISION';
@@ -111,7 +117,7 @@ function renderOverview(o) {
       el('td', { class: 'mono' }, time(e.time)),
       el('td', {}, booking(e)),
       el('td', { class: 'mono' }, agent ? (e.intent || '') : words(e.action)),
-      el('td', {}, agent && e.urgent ? badge('ESCALATE_URGENT') : agent && e.staffAlert && e.outcome === 'REFUSE' ? badge('REFUSED_TOLD') : badge(e.outcome)),
+      el('td', {}, agent ? staffBadge(e) : badge(e.outcome)),
       el('td', {}, agent ? (e.category || '') : e.actor),
     );
   }), 5, 'No agent activity yet.');
@@ -230,8 +236,62 @@ async function decide(action) {
 
 function closeDetail() {
   $('drawer').hidden = true;
+  $('esc-drawer').hidden = true;
   $('backdrop').hidden = true;
   openRequestId = null;
+  openEscalationId = null;
+}
+
+// ---------- items passed to staff (drawer) ----------
+
+let openEscalationId = null;
+
+async function openEscalation(id) {
+  openEscalationId = id;
+  $('e-result').textContent = '';
+  $('e-result').className = 'result';
+  $('e-text').value = '';
+  try {
+    renderEscalation(await api(`/dashboard/api/escalations/${id}`));
+    $('backdrop').hidden = false;
+    $('esc-drawer').hidden = false;
+    $('e-text').focus();
+  } catch (e) {
+    alertStatus(`Could not open item: ${e.message}`);
+  }
+}
+
+function renderEscalation(d) {
+  const e = d.item;
+  $('e-eyebrow').textContent = `${staffBadge(e).textContent} · ${time(e.time)}${d.handled ? ' · handled' : ''}`;
+  const topic = words(e.intent) || 'message';
+  $('e-title').textContent = `${topic.charAt(0).toUpperCase()}${topic.slice(1)} · ${d.guestName ? `${d.guestName}, room ${d.roomNumber}` : 'guest not verified'}`;
+  $('e-meta').textContent = [e.reservationId, d.vip ? 'VIP' : null, `conversation ${e.conversation || ''}`, `rule ${e.category || ''}`]
+    .filter(Boolean).join(' · ');
+  $('e-actions').hidden = d.handled;
+  $('e-replies').replaceChildren(...(d.replies.length
+    ? d.replies.map(r => el('li', {}, `${time(r.time)} · ${String(r.by).replace(/^staff:/, '')}: ${r.text}${r.delivered ? '' : ' (not delivered)'}`))
+    : [el('li', {}, 'No replies yet.')]));
+}
+
+async function escalationAction(path, body) {
+  const id = openEscalationId;
+  const buttons = [$('e-send-close'), $('e-send'), $('e-handled')];
+  buttons.forEach(b => { b.disabled = true; });
+  try {
+    const r = await api(`/dashboard/api/escalations/${id}/${path}`, { method: 'POST', body: body ? JSON.stringify(body) : null });
+    renderEscalation(await api(`/dashboard/api/escalations/${id}`));
+    $('e-text').value = '';
+    const sentText = body ? (r.guestNotified ? 'Reply sent to the guest in Telegram. ' : 'The reply could NOT be delivered: please contact the guest. ') : '';
+    $('e-result').className = body && !r.guestNotified ? 'result err' : 'result ok';
+    $('e-result').textContent = sentText + (r.handled ? 'Marked as handled.' : 'Still open.');
+    refresh();
+  } catch (e) {
+    $('e-result').className = 'result err';
+    $('e-result').textContent = e.message === 'EMPTY_REPLY' ? 'Please write a reply first.' : `Not possible: ${e.message}`;
+  } finally {
+    buttons.forEach(b => { b.disabled = false; });
+  }
 }
 
 function alertStatus(text) {
@@ -242,8 +302,12 @@ function alertStatus(text) {
 $('d-approve').addEventListener('click', () => decide('approve'));
 $('d-reject').addEventListener('click', () => decide('reject'));
 $('d-close').addEventListener('click', closeDetail);
+$('e-close').addEventListener('click', closeDetail);
+$('e-send-close').addEventListener('click', () => escalationAction('reply', { text: $('e-text').value, markHandled: true }));
+$('e-send').addEventListener('click', () => escalationAction('reply', { text: $('e-text').value, markHandled: false }));
+$('e-handled').addEventListener('click', () => escalationAction('handled', null));
 $('backdrop').addEventListener('click', closeDetail);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('drawer').hidden) closeDetail(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && (!$('drawer').hidden || !$('esc-drawer').hidden)) closeDetail(); });
 
 refresh();
 setInterval(refresh, REFRESH_MS);

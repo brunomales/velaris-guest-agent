@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Velaris · Staff dashboard</title>
-<link rel="stylesheet" href="dashboard.css?v=4">
+<link rel="stylesheet" href="dashboard.css?v=6">
 </head>
 <body>
 <div class="layout">
@@ -43,9 +43,9 @@
     </section>
 
     <section id="staff" class="card">
-      <div class="card-head"><h2>Passed to staff <span class="count" id="staff-chip" hidden></span></h2><span class="muted small">The agent could not or must not answer these · reply in Telegram</span></div>
+      <div class="card-head"><h2>Passed to staff <span class="count" id="staff-chip" hidden></span></h2><span class="muted small">The agent could not or must not answer these · open one to reply or close it</span></div>
       <div class="scroll"><table class="t">
-        <thead><tr><th scope="col" style="width:12%">Time</th><th scope="col" style="width:22%">Booking</th><th scope="col" style="width:30%">Intent</th><th scope="col" style="width:36%">Decision</th></tr></thead>
+        <thead><tr><th scope="col" style="width:12%">Time</th><th scope="col" style="width:22%">Booking</th><th scope="col" style="width:26%">Intent</th><th scope="col" style="width:26%">Decision</th><th scope="col" style="width:14%"><span class="sr-only">Respond</span></th></tr></thead>
         <tbody id="staff-body"></tbody>
       </table></div>
     </section>
@@ -105,6 +105,27 @@
     <ul class="history" id="d-history"></ul>
   </section>
 </aside>
-<script src="dashboard.js?v=5"></script>
+<aside class="drawer" id="esc-drawer" aria-labelledby="e-title" role="dialog" aria-modal="true" hidden>
+  <button type="button" class="close" id="e-close" aria-label="Close details">×</button>
+  <div class="eyebrow red-eyebrow" id="e-eyebrow"></div>
+  <h2 id="e-title" class="d-title"></h2>
+  <p class="muted" id="e-meta"></p>
+  <p class="info">The guest's message is not stored here. Read it in the Telegram staff group, then reply or close the item.</p>
+  <section id="e-actions" class="actions">
+    <label for="e-text" class="label">Reply to the guest</label>
+    <textarea id="e-text" rows="4" maxlength="1000" placeholder="For example: A colleague is on the way to your room."></textarea>
+    <div class="buttons">
+      <button type="button" class="btn approve" id="e-send-close">Send and mark handled</button>
+      <button type="button" class="btn secondary" id="e-send">Send only</button>
+    </div>
+    <button type="button" class="link" id="e-handled">Mark handled without a reply</button>
+  </section>
+  <p class="result" id="e-result" role="status"></p>
+  <section>
+    <h3>Replies from staff</h3>
+    <ul class="history" id="e-replies"></ul>
+  </section>
+</aside>
+<script src="dashboard.js?v=6"></script>
 </body>
 </html>

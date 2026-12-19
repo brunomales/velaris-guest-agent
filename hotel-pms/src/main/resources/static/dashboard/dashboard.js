@@ -50,6 +50,7 @@ const DECISIONS = {
   ESCALATE: ['Passed to staff', 'b-amber'],
   ESCALATE_URGENT: ['Urgent to staff', 'b-red'],
   REFUSE: ['Refused', 'b-grey'],
+  REFUSED_TOLD: ['Refused, staff told', 'b-amber'],
   ASK_IDENTITY: ['Asked for identity', 'b-grey'],
   IDENTITY_CONFIRMED: ['Identity confirmed', 'b-grey'],
   IDENTITY_FAILED: ['Identity not confirmed', 'b-amber'],
@@ -83,20 +84,25 @@ function renderOverview(o) {
   $('kpi-pending').textContent = o.pendingCount;
   $('kpi-oldest').textContent = o.pending.length ? `oldest ${minutes(o.pending[0].waitingMinutes)}` : 'nothing waiting';
   $('kpi-housekeeping').textContent = o.openHousekeeping;
+  $('kpi-staff').textContent = o.passedToStaffToday;
+  $('kpi-staff').className = o.passedToStaffToday > 0 ? 'kpi-value redtext' : 'kpi-value';
+  // Colour only where someone has to act: the sections turn yellow / red when they hold items.
+  attention('approvals', 'pending-chip', o.pending.length);
+  attention('staff', 'staff-chip', o.passedToStaff.length);
 
-  fill($('pending-body'), o.pending.map(q => el('tr', {},
-    el('td', {}, el('button', { type: 'button', class: 'link', onclick: () => openDetail(q.id) }, TYPES[q.type] || words(q.type))),
+  fill($('pending-body'), o.pending.map(q => el('tr', { class: 'clickable', onclick: () => openDetail(q.id) },
+    el('td', {}, el('strong', {}, TYPES[q.type] || words(q.type))),
     el('td', {}, `${q.guestName} · room ${q.roomNumber}`, q.vip ? el('span', { class: 'vip' }, 'VIP') : null),
     el('td', {}, q.details || ''),
     el('td', {}, minutes(q.waitingMinutes)),
-    el('td', {}, el('button', { type: 'button', class: 'link', onclick: () => openDetail(q.id), 'aria-label': `Open request ${q.id}` }, 'Open →')),
+    el('td', {}, el('button', { type: 'button', class: 'review', onclick: e => { e.stopPropagation(); openDetail(q.id); }, 'aria-label': `Review request ${q.id}` }, 'Review')),
   )), 5, 'Nothing is waiting for approval.');
 
   fill($('staff-body'), o.passedToStaff.map(e => el('tr', {},
     el('td', {}, time(e.time)),
     el('td', {}, booking(e)),
     el('td', { class: 'mono' }, e.intent || ''),
-    el('td', {}, badge(e.outcome)),
+    el('td', {}, e.urgent ? badge('ESCALATE_URGENT') : e.outcome === 'REFUSE' ? badge('REFUSED_TOLD') : badge(e.outcome)),
   )), 4, 'Nothing passed to staff recently.');
 
   fill($('log-body'), o.log.map(e => {
@@ -105,7 +111,7 @@ function renderOverview(o) {
       el('td', { class: 'mono' }, time(e.time)),
       el('td', {}, booking(e)),
       el('td', { class: 'mono' }, agent ? (e.intent || '') : words(e.action)),
-      el('td', {}, badge(e.outcome)),
+      el('td', {}, agent && e.urgent ? badge('ESCALATE_URGENT') : agent && e.staffAlert && e.outcome === 'REFUSE' ? badge('REFUSED_TOLD') : badge(e.outcome)),
       el('td', {}, agent ? (e.category || '') : e.actor),
     );
   }), 5, 'No agent activity yet.');
@@ -120,21 +126,24 @@ function renderOverview(o) {
   renderTests(o.tests);
 }
 
+function attention(sectionId, chipId, count) {
+  $(sectionId).classList.toggle('attention', count > 0);
+  $(chipId).hidden = count === 0;
+  $(chipId).textContent = count;
+}
+
 function renderTests(runs) {
   if (!runs.length) {
-    $('kpi-tests').textContent = '–';
     $('tests-list').replaceChildren(el('p', { class: 'muted small' }, 'No test results found.'));
     return;
   }
   const latest = runs[0];
-  $('kpi-tests').textContent = `${latest.casesPassed}/${latest.cases}`;
-  $('kpi-tests-sub').textContent = `${setupName(latest.label)} · median ${latest.medianSeconds} s`;
   const perLabel = new Map();
   for (const r of runs) if (!perLabel.has(r.label)) perLabel.set(r.label, r);   // newest first
   $('tests-list').replaceChildren(...[...perLabel.values()].map(r => {
     const pct = r.cases ? Math.round(100 * r.casesPassed / r.cases) : 0;
     return el('div', {},
-      el('div', { class: 'bar-line' }, el('span', {}, setupName(r.label)), el('strong', {}, `${r.casesPassed}/${r.cases}`)),
+      el('div', { class: 'bar-line' }, el('span', {}, setupName(r.label), r === latest ? ' (in use)' : ''), el('strong', {}, `${r.casesPassed}/${r.cases} · median ${r.medianSeconds} s`)),
       el('div', { class: `bar${r === latest ? ' best' : ''}`, role: 'img', 'aria-label': `${pct}% passed` }, el('div', { style: `width:${pct}%` })),
     );
   }));

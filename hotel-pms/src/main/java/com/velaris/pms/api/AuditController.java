@@ -35,12 +35,15 @@ public class AuditController {
                 + ", intent=" + d.intent()
                 + ", policyAction=" + d.policyAction()
                 + ", category=" + d.category()
-                + ", manipulation=" + d.manipulation();
+                + ", manipulation=" + d.manipulation()
+                + ", staffAlert=" + d.staffAlert()
+                + ", urgent=" + d.urgent();
         audit.record(AuditService.AGENT, "AGENT_DECISION", d.reservationId(), null, d.decision(), details);
     }
 
     public record AgentDecision(String conversationId, String reservationId, String intent,
-                                String policyAction, String category, String decision, boolean manipulation) {
+                                String policyAction, String category, String decision, boolean manipulation,
+                                boolean staffAlert, boolean urgent) {
     }
 
     /** GET /api/audit?limit=50  (newest first) */

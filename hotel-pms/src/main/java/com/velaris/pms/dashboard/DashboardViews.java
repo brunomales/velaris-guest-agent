@@ -18,6 +18,7 @@ public final class DashboardViews {
             long inHouse,
             long pendingCount,
             long openHousekeeping,
+            long passedToStaffToday,
             List<RequestItem> pending,
             List<RequestItem> recent,
             List<LogItem> passedToStaff,
@@ -55,7 +56,9 @@ public final class DashboardViews {
             String intent,
             String category,
             String conversation,
-            String details) {
+            String details,
+            boolean staffAlert,
+            boolean urgent) {
     }
 
     public record GuestItem(

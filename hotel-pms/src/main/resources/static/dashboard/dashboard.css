@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 [hidden]{display:none !important}
-body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#14181F;background:#F3F5F8;font-size:15px}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#14181F;background:#E7ECF2;font-size:15px}
 a{color:#1F4E79}a:hover{color:#163A5B}
 h1{margin:0;font-size:28px}h2{margin:0;font-size:17px;font-weight:600}h3{margin:0 0 10px;font-size:15px;font-weight:600}
 .muted{color:#5B6472;margin:6px 0 0}.small{font-size:13px}
@@ -16,18 +16,27 @@ h1{margin:0;font-size:28px}h2{margin:0;font-size:17px;font-weight:600}h3{margin:
 .status .dot{width:8px;height:8px;border-radius:50%;background:#7A8797}
 .status.ok{background:#E3F4E8;color:#1E6B3A}.status.ok .dot{background:#1E6B3A}
 .status.err{background:#FBE6E6;color:#A12B2B}.status.err .dot{background:#A12B2B}
-.card{background:#fff;border:1px solid #E3E7ED;border-radius:12px;overflow:hidden}
+.card{background:#fff;border:1px solid #D6DDE6;border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(20,33,47,.05)}
+.card-head{border-bottom:1px solid #E3E7ED}
+.count{display:inline-block;min-width:24px;text-align:center;font-size:13px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+#approvals.attention{border-color:#E8C36A}
+#approvals.attention .card-head{background:#FFF6DD}
+#approvals .count{color:#5C3B00;background:#F5C451}
+#staff.attention{border-color:#EAB0A6}
+#staff.attention .card-head{background:#FDEDEA}
+#staff .count{color:#fff;background:#B5412F}
 .card.pad{padding:16px 20px;display:flex;flex-direction:column;gap:14px}
 .card-head{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .card-head .muted{margin:0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
 .kpi{padding:18px 20px}.kpi-label{font-size:13px;color:#5B6472}.kpi-value{font-size:30px;font-weight:700;margin-top:6px}
-.kpi-sub{font-size:12px;color:#5B6472;margin-top:4px;min-height:15px}.amber{color:#8A5A00}.green{color:#1E6B3A}
+.kpi-sub{font-size:12px;color:#5B6472;margin-top:4px;min-height:15px}.amber{color:#8A5A00}.redtext{color:#A12B2B}.green{color:#1E6B3A}
 .scroll{overflow-x:auto}
 .t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
-.t th{text-align:left;font-weight:600;font-size:12px;color:#5B6472;padding:10px 16px;border-bottom:1px solid #E3E7ED;background:#F9FAFB}
+.t th{text-align:left;font-weight:600;font-size:12px;color:#3D4654;padding:10px 16px;border-bottom:1px solid #D6DDE6;background:#EEF2F6;text-transform:uppercase;letter-spacing:.03em}
 .t td{padding:12px 16px;border-bottom:1px solid #EEF1F5;vertical-align:middle}
 .t tbody tr:last-child td{border-bottom:0}
+.zebra tbody tr:nth-child(even) td{background:#F7F9FB}
 .t td.empty{color:#5B6472;text-align:center;padding:20px}
 .mono{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-size:13px}
 .badge{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
@@ -36,6 +45,12 @@ h1{margin:0;font-size:28px}h2{margin:0;font-size:17px;font-weight:600}h3{margin:
 .vip{font-size:11px;font-weight:600;color:#1F4E79;background:#E6EEF6;border-radius:4px;padding:2px 6px;margin-left:6px}
 .link{font:inherit;font-weight:600;color:#1F4E79;background:none;border:0;padding:10px 0;min-height:44px;cursor:pointer;text-align:left}
 .link:hover{text-decoration:underline}
+.review{font:inherit;font-size:14px;font-weight:700;color:#3D2800;background:#F5C451;border:0;border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer;white-space:nowrap}
+.review:hover{background:#EBB534}
+tr.clickable{cursor:pointer}tr.clickable:hover td{background:#FFFBEF}
+.quality-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:600;color:#1F4E79;background:#E6EEF6;border-radius:999px;padding:3px 10px}
+.quality .bars{max-width:720px}
 .row{display:flex;flex-wrap:wrap;gap:24px}.grow3{flex:3 1 480px;min-width:0}.grow2{flex:2 1 320px;min-width:0}
 .bars{display:flex;flex-direction:column;gap:10px;font-size:14px}
 .bars>div{display:flex;flex-direction:column;gap:6px}

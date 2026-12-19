@@ -122,7 +122,15 @@ public class DashboardService {
                         r.getCheckoutTime().toString()))
                 .toList();
 
+        Instant startOfToday = today.atStartOfDay(clock.getZone()).toInstant();
+        long passedToStaffToday = auditEntries.findByActionAndTimestampGreaterThanEqual("AGENT_DECISION", startOfToday)
+                .stream()
+                .map(DashboardService::toLogItem)
+                .filter(DashboardService::passedToStaff)
+                .count();
+
         return new Overview(today.toString(), rooms.count(), guests.size(), pending.size(), openHousekeeping,
+                passedToStaffToday,
                 pending, recent, passedToStaff, logItems, guests, testRuns());
     }
 
@@ -205,16 +213,28 @@ public class DashboardService {
                 d.get("intent"),
                 d.get("category"),
                 mask(d.get("conversation")),
-                agentDecision ? null : e.getDetails());
+                agentDecision ? null : e.getDetails(),
+                staffAlerted(e.getOutcome(), d),
+                "true".equals(d.get("urgent")));
     }
 
     /** Agent decisions that a person has to follow up in the Telegram staff group. */
     static boolean passedToStaff(LogItem item) {
-        if (!"AGENT_DECISION".equals(item.action())) {
+        return "AGENT_DECISION".equals(item.action()) && item.staffAlert();
+    }
+
+    /**
+     * Did the agent alert staff? The agent says so itself ("staffAlert=true"). Older entries without
+     * that field are judged by their decision. Late check-outs are left out: they are listed as requests.
+     */
+    private static boolean staffAlerted(String outcome, Map<String, String> d) {
+        if ("late_checkout".equals(d.get("intent"))) {
             return false;
         }
-        return STAFF_DECISIONS.contains(item.outcome())
-                || ("REQUEST_APPROVAL".equals(item.outcome()) && !"late_checkout".equals(item.intent()));
+        if (d.containsKey("staffAlert")) {
+            return "true".equals(d.get("staffAlert"));
+        }
+        return STAFF_DECISIONS.contains(outcome) || "REQUEST_APPROVAL".equals(outcome);
     }
 
     private static Map<String, String> parseDetails(String details) {

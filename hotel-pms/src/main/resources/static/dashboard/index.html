@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Velaris · Staff dashboard</title>
-<link rel="stylesheet" href="dashboard.css?v=2">
+<link rel="stylesheet" href="dashboard.css?v=4">
 </head>
 <body>
 <div class="layout">
@@ -15,7 +15,7 @@
     <a href="#approvals">Approvals</a>
     <a href="#log">Agent log</a>
     <a href="#guests">Guests</a>
-    <a href="#tests">Tests and models</a>
+    <a href="#tests">Agent quality</a>
   </nav>
 
   <main id="overview" class="main">
@@ -31,19 +31,19 @@
       <div class="card kpi"><div class="kpi-label">Guests in house</div><div class="kpi-value" id="kpi-inhouse">–</div><div class="kpi-sub" id="kpi-rooms"></div></div>
       <div class="card kpi"><div class="kpi-label">Waiting for approval</div><div class="kpi-value amber" id="kpi-pending">–</div><div class="kpi-sub" id="kpi-oldest"></div></div>
       <div class="card kpi"><div class="kpi-label">Open housekeeping</div><div class="kpi-value" id="kpi-housekeeping">–</div><div class="kpi-sub">done automatically by the agent</div></div>
-      <div class="card kpi"><div class="kpi-label">Last test run</div><div class="kpi-value green" id="kpi-tests">–</div><div class="kpi-sub" id="kpi-tests-sub"></div></div>
+      <div class="card kpi"><div class="kpi-label">Passed to staff today</div><div class="kpi-value" id="kpi-staff">–</div><div class="kpi-sub">the agent handed these to a person</div></div>
     </div>
 
     <section id="approvals" class="card">
-      <div class="card-head"><h2>Waiting for approval</h2><span class="muted small">Also sent to the Telegram staff group · click a request for details</span></div>
+      <div class="card-head"><h2>Waiting for approval <span class="count" id="pending-chip" hidden></span></h2><span class="muted small">Also sent to the Telegram staff group · click a request for details</span></div>
       <div class="scroll"><table class="t">
-        <thead><tr><th scope="col" style="width:16%">Request</th><th scope="col" style="width:26%">Guest</th><th scope="col" style="width:34%">Details</th><th scope="col" style="width:12%">Waiting</th><th scope="col" style="width:12%"><span class="sr-only">Open</span></th></tr></thead>
+        <thead><tr><th scope="col" style="width:16%">Request</th><th scope="col" style="width:26%">Guest</th><th scope="col" style="width:34%">Details</th><th scope="col" style="width:12%">Waiting</th><th scope="col" style="width:12%"><span class="sr-only">Review</span></th></tr></thead>
         <tbody id="pending-body"></tbody>
       </table></div>
     </section>
 
-    <section class="card">
-      <div class="card-head"><h2>Passed to staff</h2><span class="muted small">The agent could not or must not answer these · reply in Telegram</span></div>
+    <section id="staff" class="card">
+      <div class="card-head"><h2>Passed to staff <span class="count" id="staff-chip" hidden></span></h2><span class="muted small">The agent could not or must not answer these · reply in Telegram</span></div>
       <div class="scroll"><table class="t">
         <thead><tr><th scope="col" style="width:12%">Time</th><th scope="col" style="width:22%">Booking</th><th scope="col" style="width:30%">Intent</th><th scope="col" style="width:36%">Decision</th></tr></thead>
         <tbody id="staff-body"></tbody>
@@ -52,7 +52,7 @@
 
     <section id="log" class="card">
       <div class="card-head"><h2>Agent log</h2><span class="muted small">Decisions only. Guest messages are not stored.</span></div>
-      <div class="scroll"><table class="t">
+      <div class="scroll"><table class="t zebra">
         <thead><tr><th scope="col" style="width:10%">Time</th><th scope="col" style="width:18%">Booking</th><th scope="col" style="width:26%">Intent / action</th><th scope="col" style="width:26%">Decision</th><th scope="col" style="width:20%">Rule / by</th></tr></thead>
         <tbody id="log-body"></tbody>
       </table></div>
@@ -66,12 +66,17 @@
           <tbody id="guests-body"></tbody>
         </table></div>
       </section>
-      <section id="tests" class="card grow2 pad">
-        <h2>Tests and models</h2>
-        <div id="tests-list" class="bars"></div>
-        <p class="muted small" id="tests-note">Latest run per setup, from tests/results.</p>
-      </section>
     </div>
+
+    <section id="tests" class="card pad quality">
+      <div class="quality-head">
+        <h2>Agent quality</h2>
+        <span class="tag">For managers</span>
+      </div>
+      <p class="muted small">Automated test runs: 48 guest conversations per run, one bar per model setup.</p>
+      <div id="tests-list" class="bars"></div>
+      <p class="muted small" id="tests-note">Latest run per setup, scored when it ran. tests/results/COMPARISON.md re-scores all runs against the final test set.</p>
+    </section>
   </main>
 </div>
 
@@ -100,6 +105,6 @@
     <ul class="history" id="d-history"></ul>
   </section>
 </aside>
-<script src="dashboard.js?v=2"></script>
+<script src="dashboard.js?v=5"></script>
 </body>
 </html>

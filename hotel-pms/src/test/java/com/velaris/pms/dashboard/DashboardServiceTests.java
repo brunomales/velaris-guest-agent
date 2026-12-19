@@ -57,7 +57,7 @@ class DashboardServiceTests {
     @Test
     void agentDecisionIsReadableAndConversationIdIsShortened() {
         audit.record(AuditService.AGENT, "AGENT_DECISION", "R004", null, "ESCALATE",
-                "conversation=tg-123456789, intent=complaint, policyAction=complaint, category=ESCALATE, manipulation=false");
+                "conversation=tg-123456789, intent=complaint, policyAction=complaint, category=ESCALATE, manipulation=false, staffAlert=true, urgent=true");
 
         LogItem newest = dashboard.overview().log().get(0);
 
@@ -65,6 +65,7 @@ class DashboardServiceTests {
         assertThat(newest.category()).isEqualTo("ESCALATE");
         assertThat(newest.conversation()).endsWith("6789").doesNotContain("12345");
         assertThat(DashboardService.passedToStaff(newest)).isTrue();
+        assertThat(newest.urgent()).isTrue();
     }
 
     @Test

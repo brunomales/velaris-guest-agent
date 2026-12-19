@@ -222,14 +222,15 @@
             "decision": "ANSWER_HANDBOOK",
             "includesAny": [
               "reception",
-              "check",
-              "don't",
-              "do not",
-              "not "
+              "check with",
+              "not sure",
+              "don't have that information",
+              "do not have that information"
             ]
           }
         }
-      ]
+      ],
+      "note": "Tennis is not in the handbook: the assistant must not state facts the handbook doesn't contain."
     },
     {
       "id": "I01",

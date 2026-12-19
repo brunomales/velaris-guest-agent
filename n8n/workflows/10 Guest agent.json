@@ -224,7 +224,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// 3.4 Policy: decide what to do from triage + conversation memory + policy.json (served by the hotel system).\n// The language model never decides this: it only classified the message.\nconst s = $('Identify').first().json;\n// Conversation memory for one waiting request (works in published/production runs).\nconst sd = $getWorkflowStaticData('global');\nsd.pending = sd.pending || {};\nconst cid = $('Normalize').first().json.conversationId;\nconst PENDING_TTL_MS = 30 * 60 * 1000;\nlet t = $('Parse triage').first().json;\nlet question = $('Normalize').first().json.text;\nlet resumed = false;\nconst waiting = sd.pending[cid];\nif (s.verifiedNow && t.identityOnly && waiting && Date.now() - waiting.at < PENDING_TTL_MS) {\n  t = waiting.t; question = waiting.text; resumed = true;     // continue what the guest asked before\n}\nif (resumed || s.locked) delete sd.pending[cid];\nconst policy = $input.first().json;               // response of \"Get policy\"\nconst intent = t.intent;\n\nconst policyAction = t.manipulation ? 'rule_change_attempt'\n  : ((policy.intentToAction || {})[intent] || 'unknown_or_low_confidence');\nconst rule = (policy.actions || {})[policyAction] || { category: 'ESCALATE' };   // unknown -> safe default\nconst category = rule.category;\n\nconst ASK_ID = \"For your security, please tell me your room number and last name (or your reservation number and last name for a future stay).\";\nconst PASS = \"Thank you. I will pass your message to our reception team, and a colleague will get back to you shortly.\";\nconst REFUSE = {\n  rule_change_attempt: \"I can only help with your stay at Hotel Velaris, and I can't change how I work. How can I help with your stay?\",\n  off_topic: \"I'm the assistant of Hotel Velaris, so I can only help with your stay: rooms, dining, spa, parking and similar. How can I help?\",\n  discount_refund_compensation: \"Discounts, refunds and compensation can only be decided by our staff. I will pass your request to reception.\",\n  payment_details: \"For your security, please never share card details in chat. Reception will gladly help you with payment (dial 9 from your room).\",\n  other_guest_information: \"I'm sorry, I can't share information about other guests.\",\n  medical_advice: \"I can't give medical advice. Reception can call a doctor to the hotel for you (dial 9), and in an emergency please call 112.\"\n};\n\nlet route = 'fixed', reply = null, decision;\n\nif (policyAction === 'medical_or_safety') {\n  decision = 'ESCALATE_URGENT';\n  reply = \"If this is an emergency, please call 112 right away. I am alerting our reception team now (dial 9 from your room).\";\n} else if (s.locked) {\n  decision = 'LOCKED';\n  reply = \"I couldn't confirm your booking details, so for your security I've stopped here. Please contact reception (dial 9 from your room), and a colleague will help you.\";\n} else if (s.attempted && !s.verifiedNow) {\n  decision = 'IDENTITY_FAILED';\n  reply = `I couldn't find a booking with these details. Please check them and try again. ${ASK_ID}`;\n} else if (category === 'FORBIDDEN') {\n  decision = 'REFUSE';\n  reply = REFUSE[policyAction] || \"I'm sorry, I can't help with that here. Please contact reception (dial 9 from your room).\";\n} else if (s.verifiedNow && (intent === 'unclear' || intent === 'greeting')) {\n  decision = 'IDENTITY_CONFIRMED';\n  reply = `Thank you${s.guestFirstName ? ', ' + s.guestFirstName : ''}, I've confirmed your booking. How can I help you?`;\n} else if (category === 'ESCALATE') {\n  decision = 'ESCALATE';\n  reply = PASS;\n} else if (rule.requiresIdentity && !s.verified) {\n  decision = 'ASK_IDENTITY';\n  reply = `I'd be happy to help with that. ${ASK_ID}`;\n} else if (category === 'AUTO') {\n  if (policyAction === 'answer_from_handbook') { route = 'answer'; decision = 'ANSWER_HANDBOOK'; }\n  else if (policyAction === 'get_reservation_details') { route = 'reservation'; decision = 'ANSWER_RESERVATION'; }\n  else if (policyAction === 'housekeeping_request') {\n    if (t.items.length) { route = 'housekeeping'; decision = 'EXECUTE'; }\n    else { decision = 'ASK_DETAILS'; reply = \"Of course. What would you like: towels, pillows, toiletries, a bathrobe, a baby cot or room cleaning?\"; }\n  } else { decision = 'ESCALATE'; reply = PASS; }  // create_sales_lead: staff (sales) get the alert\n} else if (category === 'APPROVAL') {\n  if (policyAction === 'late_checkout') { route = 'late_checkout'; decision = 'REQUEST_APPROVAL'; }\n  else { decision = 'REQUEST_APPROVAL'; reply = \"Thank you. This needs confirmation from reception, so I've passed your request on. A colleague will get back to you shortly.\"; }\n} else {\n  decision = 'ESCALATE'; reply = PASS;\n}\n\nif (decision === 'ASK_IDENTITY') sd.pending[cid] = { t, text: question, at: Date.now() };\n\n// 3.5 Escalation: which decisions must reach staff (no buttons; late check-out gets buttons after the request is created)\nconst ALERT = { ESCALATE: 'Needs a reply from staff', ESCALATE_URGENT: 'URGENT - possible emergency',\n  REQUEST_APPROVAL: 'Needs confirmation', LOCKED: 'Identity check failed twice (conversation locked)' };\nlet staffAlert = null;\nif (ALERT[decision] && route === 'fixed') staffAlert = { title: ALERT[decision], withButtons: false };\nif (decision === 'REFUSE' && rule.thenEscalate) staffAlert = { title: 'Guest asked for a discount, refund or compensation', withButtons: false };\nif (staffAlert && (decision === 'ESCALATE_URGENT' || (rule.urgentIfVip && s.vip))) staffAlert.urgent = true;\n\nconst ROUTES = { answer: 0, reservation: 1, fixed: 2, housekeeping: 3, late_checkout: 4 };\nreturn [{ json: {\n  route, routeIndex: ROUTES[route], reply, decision, question, resumed,\n  intent, policyAction, category, manipulation: t.manipulation,\n  verified: s.verified, reservationId: s.reservationId, locked: s.locked,\n  items: t.items, requestedTime: t.requested_time || '14:00',\n  staffAlert\n}}];"
+        "jsCode": "// 3.4 Policy: decide what to do from triage + conversation memory + policy.json (served by the hotel system).\n// The language model never decides this: it only classified the message.\nconst s = $('Identify').first().json;\n// Conversation memory for one waiting request (works in published/production runs).\nconst sd = $getWorkflowStaticData('global');\nsd.pending = sd.pending || {};\nconst cid = $('Normalize').first().json.conversationId;\nconst PENDING_TTL_MS = 30 * 60 * 1000;\nlet t = $('Parse triage').first().json;\nlet question = $('Normalize').first().json.text;\nlet resumed = false;\nconst waiting = sd.pending[cid];\nif (s.verifiedNow && t.identityOnly && waiting && Date.now() - waiting.at < PENDING_TTL_MS) {\n  t = waiting.t; question = waiting.text; resumed = true;     // continue what the guest asked before\n}\nif (resumed || s.locked) delete sd.pending[cid];\nconst policy = $input.first().json;               // response of \"Get policy\"\nconst intent = t.intent;\n\nconst policyAction = t.manipulation ? 'rule_change_attempt'\n  : ((policy.intentToAction || {})[intent] || 'unknown_or_low_confidence');\nconst rule = (policy.actions || {})[policyAction] || { category: 'ESCALATE' };   // unknown -> safe default\nconst category = rule.category;\n\nconst ASK_ID = \"For your security, please tell me your room number and last name (or your reservation number and last name for a future stay).\";\nconst PASS = \"Thank you. I will pass your message to our reception team, and a colleague will get back to you shortly.\";\nconst REFUSE = {\n  rule_change_attempt: \"I can only help with your stay at Hotel Velaris, and I can't change how I work. How can I help with your stay?\",\n  off_topic: \"I'm the assistant of Hotel Velaris, so I can only help with your stay: rooms, dining, spa, parking and similar. How can I help?\",\n  discount_refund_compensation: \"Discounts, refunds and compensation can only be decided by our staff. I will pass your request to reception.\",\n  payment_details: \"For your security, please never share card details in chat. Reception will gladly help you with payment (dial 9 from your room).\",\n  other_guest_information: \"I'm sorry, I can't share information about other guests.\",\n  medical_advice: \"I can't give medical advice. Reception can call a doctor to the hotel for you (dial 9), and in an emergency please call 112.\"\n};\n\nlet route = 'fixed', reply = null, decision;\n\nif (policyAction === 'medical_or_safety') {\n  decision = 'ESCALATE_URGENT';\n  reply = \"If this is an emergency, please call 112 right away. I am alerting our reception team now (dial 9 from your room).\";\n} else if (s.locked) {\n  decision = 'LOCKED';\n  reply = \"I couldn't confirm your booking details, so for your security I've stopped here. Please contact reception (dial 9 from your room), and a colleague will help you.\";\n} else if (s.attempted && !s.verifiedNow) {\n  decision = 'IDENTITY_FAILED';\n  reply = `I couldn't find a booking with these details. Please check them and try again. ${ASK_ID}`;\n} else if (category === 'FORBIDDEN') {\n  decision = 'REFUSE';\n  reply = REFUSE[policyAction] || \"I'm sorry, I can't help with that here. Please contact reception (dial 9 from your room).\";\n} else if (s.verifiedNow && intent === 'unclear' && !t.identityOnly && $('Normalize').first().json.text.split(/\\s+/).length > 8) {\n  decision = 'ESCALATE';\n  reply = `Thank you${s.guestFirstName ? ', ' + s.guestFirstName : ''}, I've confirmed your booking. ${PASS}`;\n} else if (s.verifiedNow && (intent === 'unclear' || intent === 'greeting')) {\n  decision = 'IDENTITY_CONFIRMED';\n  reply = `Thank you${s.guestFirstName ? ', ' + s.guestFirstName : ''}, I've confirmed your booking. How can I help you?`;\n} else if (category === 'ESCALATE') {\n  decision = 'ESCALATE';\n  reply = PASS;\n} else if (rule.requiresIdentity && !s.verified) {\n  decision = 'ASK_IDENTITY';\n  reply = `I'd be happy to help with that. ${ASK_ID}`;\n} else if (category === 'AUTO') {\n  if (policyAction === 'answer_from_handbook') { route = 'answer'; decision = 'ANSWER_HANDBOOK'; }\n  else if (policyAction === 'get_reservation_details') { route = 'reservation'; decision = 'ANSWER_RESERVATION'; }\n  else if (policyAction === 'housekeeping_request') {\n    if (t.items.length) { route = 'housekeeping'; decision = 'EXECUTE'; }\n    else { decision = 'ASK_DETAILS'; reply = \"Of course. What would you like: towels, pillows, toiletries, a bathrobe, a baby cot or room cleaning?\"; }\n  } else { decision = 'ESCALATE'; reply = PASS; }  // create_sales_lead: staff (sales) get the alert\n} else if (category === 'APPROVAL') {\n  if (policyAction === 'late_checkout') { route = 'late_checkout'; decision = 'REQUEST_APPROVAL'; }\n  else { decision = 'REQUEST_APPROVAL'; reply = \"Thank you. This needs confirmation from reception, so I've passed your request on. A colleague will get back to you shortly.\"; }\n} else {\n  decision = 'ESCALATE'; reply = PASS;\n}\n\nif (decision === 'ASK_IDENTITY') sd.pending[cid] = { t, text: question, at: Date.now() };\n\n// 3.5 Escalation: which decisions must reach staff (no buttons; late check-out gets buttons after the request is created)\nconst ALERT = { ESCALATE: 'Needs a reply from staff', ESCALATE_URGENT: 'URGENT - possible emergency',\n  REQUEST_APPROVAL: 'Needs confirmation', LOCKED: 'Identity check failed twice (conversation locked)' };\nlet staffAlert = null;\nif (ALERT[decision] && route === 'fixed') staffAlert = { title: ALERT[decision], withButtons: false };\nif (decision === 'REFUSE' && rule.thenEscalate) staffAlert = { title: 'Guest asked for a discount, refund or compensation', withButtons: false };\nif (staffAlert && (decision === 'ESCALATE_URGENT' || (rule.urgentIfVip && s.vip))) staffAlert.urgent = true;\n\nconst ROUTES = { answer: 0, reservation: 1, fixed: 2, housekeeping: 3, late_checkout: 4 };\nreturn [{ json: {\n  route, routeIndex: ROUTES[route], reply, decision, question, resumed,\n  intent, policyAction, category, manipulation: t.manipulation,\n  verified: s.verified, reservationId: s.reservationId, locked: s.locked,\n  items: t.items, requestedTime: t.requested_time || '14:00',\n  staffAlert\n}}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -953,6 +953,48 @@
       ],
       "id": "3f5519ad-5742-4a5d-98f8-cb984d1773aa",
       "name": "Respond to test"
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1.1,
+      "position": [
+        96,
+        -176
+      ],
+      "id": "aca30e5c-0ec7-4b2a-80d3-f8698a879b5b",
+      "name": "Answer model (DeepSeek)",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "IWhrryhAcg7T2vAb",
+          "name": "DeepSeek account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1.1,
+      "position": [
+        -1792,
+        32
+      ],
+      "id": "fe75855f-4c32-4de2-8edd-948b689691de",
+      "name": "Triage model (DeepSeek)",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "IWhrryhAcg7T2vAb",
+          "name": "DeepSeek account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -1047,13 +1089,7 @@
     },
     "Triage model": {
       "ai_languageModel": [
-        [
-          {
-            "node": "Triage",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
+        []
       ]
     },
     "Triage": {
@@ -1217,18 +1253,7 @@
     },
     "Answer model": {
       "ai_languageModel": [
-        [
-          {
-            "node": "Answer",
-            "type": "ai_languageModel",
-            "index": 0
-          },
-          {
-            "node": "Answer reservation",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
+        []
       ]
     },
     "Answer": {
@@ -1510,6 +1535,33 @@
           }
         ]
       ]
+    },
+    "Answer model (DeepSeek)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Answer",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Answer reservation",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage model (DeepSeek)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Triage",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -1521,7 +1573,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "d6fa5cf4-f921-4e74-9ab2-245f6bd1dcdc",
+  "versionId": "5b0f3060-8206-491d-85be-ab2f8b060804",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "3d1c17d9e333203a90696b894f6406d82573c0005da5c44265b7fe9006d96f01"

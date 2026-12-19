@@ -52,7 +52,10 @@ public class GuestNotifier {
 
     /** The message for the guest, or null if this kind of request has no guest message. */
     public static String decisionText(GuestRequest q, String note) {
-        if (q.getType() != RequestType.LATE_CHECKOUT || q.getRequestedCheckoutTime() == null) {
+        if (q.getType() != RequestType.LATE_CHECKOUT) {
+            return withNote(otherDecisionText(q), note);
+        }
+        if (q.getRequestedCheckoutTime() == null) {
             return null;
         }
         LocalTime time = q.getRequestedCheckoutTime();
@@ -67,11 +70,37 @@ public class GuestNotifier {
         } else {
             return null;
         }
-        if (note != null && !note.isBlank()) {
-            String clean = note.strip();
-            text += "\nNote from reception: " + (clean.length() > MAX_NOTE_LENGTH ? clean.substring(0, MAX_NOTE_LENGTH) : clean);
+        return withNote(text, note);
+    }
+
+    /** Names of the other approval requests, as the guest would say them. */
+    static String label(RequestType type) {
+        return switch (type) {
+            case PET -> "dog registration";
+            case EARLY_CHECKIN -> "early check-in";
+            case AIRPORT_TRANSFER -> "airport transfer";
+            case TABLE_OR_SPA_BOOKING -> "table or spa booking";
+            default -> "request";
+        };
+    }
+
+    private static String otherDecisionText(GuestRequest q) {
+        if (q.getStatus() == RequestStatus.APPROVED) {
+            return "Good news: reception has confirmed your " + label(q.getType()) + ".";
         }
-        return text;
+        if (q.getStatus() == RequestStatus.REJECTED) {
+            return "I'm sorry, reception couldn't confirm your " + label(q.getType())
+                    + " this time. A colleague will gladly help you find another option (dial 9 from your room).";
+        }
+        return null;
+    }
+
+    private static String withNote(String text, String note) {
+        if (text == null || note == null || note.isBlank()) {
+            return text;
+        }
+        String clean = note.strip();
+        return text + "\nNote from reception: " + (clean.length() > MAX_NOTE_LENGTH ? clean.substring(0, MAX_NOTE_LENGTH) : clean);
     }
 
     /**

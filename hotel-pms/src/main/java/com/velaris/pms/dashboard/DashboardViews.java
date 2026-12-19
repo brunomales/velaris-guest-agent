@@ -72,7 +72,16 @@ public final class DashboardViews {
             String checkoutTime) {
     }
 
-    public record Check(String label, boolean ok) {
+    /** One line of "What the agent checked". info = a reminder for staff, not something the system can check. */
+    public record Check(String label, boolean ok, boolean info) {
+
+        public static Check of(String label, boolean ok) {
+            return new Check(label, ok, false);
+        }
+
+        public static Check info(String label) {
+            return new Check(label, true, true);
+        }
     }
 
     public record RequestDetail(

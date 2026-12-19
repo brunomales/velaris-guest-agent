@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velaris · Sign in</title>
+<link rel="stylesheet" href="dashboard.css?v=9">
+</head>
+<body class="login-page">
+<main class="login-wrap">
+  <div class="login-brand">
+    <div class="login-logo" aria-hidden="true">V</div>
+    <div>
+      <div class="login-name">Velaris</div>
+      <div class="login-sub">Staff dashboard</div>
+    </div>
+  </div>
+  <form class="login-card" id="login-form" novalidate>
+    <h1>Sign in</h1>
+    <p class="muted">Approvals, guest requests and the agent log for Hotel Velaris.</p>
+    <label for="user" class="label">User name</label>
+    <input id="user" name="user" type="text" autocomplete="username" required autofocus>
+    <label for="password" class="label">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <p class="login-error" id="login-error" role="alert"></p>
+    <button type="submit" class="btn approve login-btn" id="login-btn">Sign in</button>
+  </form>
+  <p class="login-foot">Hotel Velaris is a fictional hotel · portfolio demo</p>
+</main>
+<script src="login.js?v=9"></script>
+</body>
+</html>

@@ -61,6 +61,11 @@ public class DashboardService {
     private static final int RECENT_REQUESTS = 10;
     private static final int MAX_TEST_RUNS = 20;
     private static final Set<String> STAFF_DECISIONS = Set.of("ESCALATE", "ESCALATE_URGENT", "LOCKED");
+    private static final Map<RequestType, String> POLICY_ACTIONS = Map.of(
+            RequestType.PET, "register_pet",
+            RequestType.EARLY_CHECKIN, "early_checkin",
+            RequestType.AIRPORT_TRANSFER, "airport_transfer",
+            RequestType.TABLE_OR_SPA_BOOKING, "table_or_spa_booking");
 
     private final Clock clock;
     private final RoomRepository rooms;
@@ -157,21 +162,44 @@ public class DashboardService {
             rule = "late_checkout: staff approval required (APPROVAL)";
             LocalTime t = q.getRequestedCheckoutTime();
             LateCheckoutCheck check = lateCheckout.check(r);
-            checks.add(new Check("Request created by the agent after the identity check", q.getConversationId() != null));
-            checks.add(new Check("Guest is in house, departure " + relative(today, r.getDepartureDate()), inHouse));
-            checks.add(new Check("Room " + room + " has no arrival on the departure day",
+            checks.add(Check.of("Request created by the agent after the identity check", q.getConversationId() != null));
+            checks.add(Check.of("Guest is in house, departure " + relative(today, r.getDepartureDate()), inHouse));
+            checks.add(Check.of("Room " + room + " has no arrival on the departure day",
                     !"ROOM_BOOKED_ON_DEPARTURE_DAY".equals(check.reason())));
-            checks.add(new Check("Requested time " + t + " is after 11:00 and at the latest 18:00",
+            checks.add(Check.of("Requested time " + t + " is after 11:00 and at the latest 18:00",
                     t != null && t.isAfter(LocalTime.of(11, 0)) && !t.isAfter(LocalTime.of(18, 0))));
             if (t != null) {
                 price = t.isAfter(LocalTime.of(14, 0))
                         ? "50% of the room rate (EUR " + (r.getRoom().getBaseRateEur() / 2) + " at the base rate)"
                         : "EUR 50";
             }
-        } else {
+        } else if (q.getType() == RequestType.HOUSEKEEPING) {
             rule = "housekeeping_request: done by the agent without approval (AUTO)";
-            checks.add(new Check("Only allowed items: " + q.getDetails(), true));
-            checks.add(new Check("Guest is in house", inHouse));
+            checks.add(Check.of("Only allowed items: " + q.getDetails(), true));
+            checks.add(Check.of("Guest is in house", inHouse));
+        } else {
+            rule = POLICY_ACTIONS.get(q.getType()) + ": staff approval required (APPROVAL)";
+            boolean active = r.getStatus() == ReservationStatus.CHECKED_IN || r.getStatus() == ReservationStatus.CONFIRMED;
+            checks.add(Check.of("Request created by the agent after the identity check", q.getConversationId() != null));
+            checks.add(Check.of("Booking is active (" + r.getStatus().name().toLowerCase() + ")", active));
+            switch (q.getType()) {
+                case PET -> {
+                    checks.add(Check.info("Hotel rule: dogs up to 10 kg, EUR 30 per night. Confirm the dog's size with the guest."));
+                    price = "EUR 30 per night";
+                }
+                case EARLY_CHECKIN -> {
+                    checks.add(Check.of("Arrival " + relative(today, r.getArrivalDate()) + ", not yet checked in",
+                            r.getStatus() == ReservationStatus.CONFIRMED));
+                    checks.add(Check.info("Rooms are ready from 15:00. Check with housekeeping that room "
+                            + room + " is ready" + (q.getRequestedCheckoutTime() == null ? "." : " by " + q.getRequestedCheckoutTime() + ".")));
+                }
+                case AIRPORT_TRANSFER -> {
+                    checks.add(Check.info("Needs 24 hours notice. Check date, time and flight in the guest's words above."));
+                    price = "EUR 90 one way (up to 3 people), minivan EUR 130";
+                }
+                case TABLE_OR_SPA_BOOKING -> checks.add(Check.info("Check availability with the restaurant or the spa."));
+                default -> { }
+            }
         }
 
         List<LogItem> history = auditEntries.findTop20ByReservationIdOrderByIdDesc(r.getId()).stream()

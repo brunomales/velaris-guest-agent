@@ -126,6 +126,59 @@ public class GuestRequestService {
         return saved;
     }
 
+    // ---------- Other requests that need approval (APPROVAL) ----------
+
+    static final java.util.EnumSet<RequestType> OTHER_APPROVALS = java.util.EnumSet.of(
+            RequestType.PET, RequestType.EARLY_CHECKIN, RequestType.AIRPORT_TRANSFER, RequestType.TABLE_OR_SPA_BOOKING);
+    static final LocalTime STANDARD_CHECKIN = LocalTime.of(15, 0);
+    private static final int MAX_DETAILS = 300;
+
+    /**
+     * Dog registration, early check-in, airport transfer, table or spa booking: the agent records the request,
+     * staff check what only people can check (the dog's size, a free car, a table) and approve or reject.
+     * The guest's words are kept as details, with card and IBAN numbers masked.
+     */
+    @Transactional
+    public GuestRequest createApprovalRequest(RequestType type, String reservationId, String details,
+                                              LocalTime requestedTime, String idempotencyKey, String conversationId) {
+        final String action = "CREATE_APPROVAL_REQUEST";
+        Optional<GuestRequest> duplicate = findDuplicate(idempotencyKey, action);
+        if (duplicate.isPresent()) {
+            return duplicate.get();
+        }
+
+        Reservation r = findReservation(reservationId);
+
+        if (type == null || !OTHER_APPROVALS.contains(type)) {
+            throw rejected(action, r, BusinessRuleException.badRequest("UNKNOWN_TYPE", "Unknown request type: " + type));
+        }
+        if (r.getStatus() != ReservationStatus.CONFIRMED && r.getStatus() != ReservationStatus.CHECKED_IN) {
+            throw rejected(action, r, BusinessRuleException.conflict("NOT_ACTIVE", "The booking is not active"));
+        }
+        if (type == RequestType.EARLY_CHECKIN) {
+            if (r.getStatus() != ReservationStatus.CONFIRMED) {
+                throw rejected(action, r, BusinessRuleException.conflict("ALREADY_CHECKED_IN", "The guest is already in house"));
+            }
+            if (requestedTime != null && !requestedTime.isBefore(STANDARD_CHECKIN)) {
+                throw rejected(action, r, BusinessRuleException.badRequest("INVALID_TIME",
+                        "Early check-in must be before " + STANDARD_CHECKIN));
+            }
+        }
+        if (requests.existsByReservation_IdAndTypeAndStatus(r.getId(), type, RequestStatus.PENDING_APPROVAL)) {
+            throw rejected(action, r, BusinessRuleException.conflict("ALREADY_PENDING",
+                    "This request is already waiting for approval"));
+        }
+
+        String clean = details == null ? "" : GuestMessageService.mask(details.strip());
+        if (clean.length() > MAX_DETAILS) {
+            clean = clean.substring(0, MAX_DETAILS) + "…";
+        }
+        GuestRequest saved = requests.save(new GuestRequest(r, type, RequestStatus.PENDING_APPROVAL, clean,
+                type == RequestType.EARLY_CHECKIN ? requestedTime : null, idempotencyKey, now(), conversationId));
+        audit.record(AuditService.AGENT, action, r.getId(), saved.getId(), "PENDING_APPROVAL", type.name());
+        return saved;
+    }
+
     // ---------- Staff decisions ----------
 
     @Transactional

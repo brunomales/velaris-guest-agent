@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.velaris.pms.domain.RequestStatus;
+import com.velaris.pms.domain.RequestType;
 import com.velaris.pms.service.GuestRequestService;
 
 @RestController
@@ -37,6 +38,17 @@ public class GuestRequestController {
     public GuestRequestView lateCheckout(@RequestHeader(value = IDEMPOTENCY_HEADER, required = false) String key,
                                          @RequestBody LateCheckoutBody body) {
         return GuestRequestView.from(service.createLateCheckout(body.reservationId(), body.requestedTime(), key, body.conversationId()));
+    }
+
+    /**
+     * POST /api/requests/approval  Header: Idempotency-Key
+     * Body: {"reservationId":"R007","type":"PET","details":"Please register my dog","conversationId":"tg-1"}
+     */
+    @PostMapping("/api/requests/approval")
+    public GuestRequestView approval(@RequestHeader(value = IDEMPOTENCY_HEADER, required = false) String key,
+                                     @RequestBody ApprovalBody body) {
+        return GuestRequestView.from(service.createApprovalRequest(body.type(), body.reservationId(), body.details(),
+                body.requestedTime(), key, body.conversationId()));
     }
 
     /** POST /api/requests/5/approve  Body: {"staff":"reception"} */
@@ -69,5 +81,9 @@ public class GuestRequestController {
     }
 
     public record DecisionBody(String staff, String note) {
+    }
+
+    public record ApprovalBody(String reservationId, RequestType type, String details, LocalTime requestedTime,
+                               String conversationId) {
     }
 }

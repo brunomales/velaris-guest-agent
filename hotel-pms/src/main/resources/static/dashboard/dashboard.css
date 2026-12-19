@@ -1,5 +1,18 @@
 *{box-sizing:border-box}
 [hidden]{display:none !important}
+.login-page{min-height:100vh;margin:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 20% 10%,#22364B 0,#14212F 55%,#0E1823 100%)}
+.login-wrap{width:min(420px,calc(100vw - 32px));display:flex;flex-direction:column;gap:20px}
+.login-brand{display:flex;align-items:center;gap:14px;color:#fff}
+.login-logo{width:48px;height:48px;border-radius:12px;background:#F5C451;color:#14212F;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center}
+.login-name{font-size:22px;font-weight:700}.login-sub{font-size:13px;color:#A9B6C4}
+.login-card{background:#fff;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.login-card h1{font-size:24px}.login-card .muted{margin:0 0 10px;font-size:14px}
+.login-card input{font:inherit;font-size:15px;border:1px solid #CBD4DE;border-radius:10px;padding:12px 14px;min-height:48px;width:100%}
+.login-card input:focus{outline:2px solid #2F6F9F;outline-offset:1px;border-color:#2F6F9F}
+.login-card .label{margin-top:6px}
+.login-error{margin:4px 0 0;min-height:20px;font-size:14px;font-weight:600;color:#A12B2B}
+.login-btn{width:100%;margin-top:4px}
+.login-foot{margin:0;text-align:center;font-size:12px;color:#8FA1B4}
 body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#14181F;background:#E7ECF2;font-size:15px}
 a{color:#1F4E79}a:hover{color:#163A5B}
 h1{margin:0;font-size:28px}h2{margin:0;font-size:17px;font-weight:600}h3{margin:0 0 10px;font-size:15px;font-weight:600}
@@ -9,6 +22,12 @@ h1{margin:0;font-size:28px}h2{margin:0;font-size:17px;font-weight:600}h3{margin:
 .side{flex:1 1 200px;max-width:240px;background:#14212F;color:#E8EDF3;padding:28px 20px;display:flex;flex-direction:column;gap:6px}
 .side a{color:#C9D3DE;padding:10px 12px;text-decoration:none;border-radius:8px;font-size:14px}
 .side a.active,.side a:hover{color:#fff;background:#22364B}
+.side-foot{margin-top:auto;padding-top:24px;border-top:1px solid #22364B;display:flex;flex-direction:column;gap:8px}
+.side-user{font-size:13px;color:#A9B6C4}.side-user strong{color:#E8EDF3}
+.signout{font:inherit;font-size:14px;color:#E8EDF3;background:#22364B;border:0;border-radius:8px;padding:10px 12px;min-height:44px;cursor:pointer;text-align:left}
+.signout:hover{background:#2C4560}
+.checks .info-icon{flex:none;width:18px;height:18px;border-radius:50%;background:#2F6F9F;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.checks li.info{color:#3D4654}
 .brand{font-size:20px;font-weight:700}.brand-sub{font-size:12px;color:#A9B6C4;margin-bottom:24px}
 .main{flex:999 1 560px;min-width:0;padding:32px 40px;display:flex;flex-direction:column;gap:24px;max-width:1240px}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}

@@ -35,6 +35,10 @@ function fill(tbody, rows, colspan, emptyText) {
 
 async function api(path, options) {
   const res = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, options));
+  if (res.status === 401) {                         // session ended -> back to the sign-in page
+    location.replace('/dashboard/login.html');
+    throw new Error('LOGIN_REQUIRED');
+  }
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
   return body;
@@ -74,7 +78,8 @@ const badge = code => {
 };
 const staffBadge = e => e.urgent ? badge('ESCALATE_URGENT')
   : e.staffAlert && e.outcome === 'REFUSE' ? badge('REFUSED_TOLD') : badge(e.outcome);
-const TYPES = { LATE_CHECKOUT: 'Late check-out', HOUSEKEEPING: 'Housekeeping' };
+const TYPES = { LATE_CHECKOUT: 'Late check-out', HOUSEKEEPING: 'Housekeeping', PET: 'Dog registration',
+  EARLY_CHECKIN: 'Early check-in', AIRPORT_TRANSFER: 'Airport transfer', TABLE_OR_SPA_BOOKING: 'Table or spa booking' };
 // Test labels as written by tests/run.js -> the setups in tests/results/COMPARISON.md
 const setupName = label => /^C-/.test(label) ? 'C · DeepSeek triage and answers'
   : /^B-/.test(label) ? 'B · local triage, DeepSeek answers'
@@ -99,7 +104,7 @@ function renderOverview(o) {
   fill($('pending-body'), o.pending.map(q => el('tr', { class: 'clickable', onclick: () => openDetail(q.id) },
     el('td', {}, el('strong', {}, TYPES[q.type] || words(q.type))),
     el('td', {}, `${q.guestName} · room ${q.roomNumber}`, q.vip ? el('span', { class: 'vip' }, 'VIP') : null),
-    el('td', {}, q.details || ''),
+    el('td', {}, q.type === 'LATE_CHECKOUT' ? q.details : `${q.requestedTime ? `at ${q.requestedTime} · ` : ''}${(q.details || '').slice(0, 70)}${(q.details || '').length > 70 ? '…' : ''}`),
     el('td', {}, minutes(q.waitingMinutes)),
     el('td', {}, el('button', { type: 'button', class: 'review', onclick: e => { e.stopPropagation(); openDetail(q.id); }, 'aria-label': `Review request ${q.id}` }, 'Review')),
   )), 5, 'Nothing is waiting for approval.');
@@ -220,11 +225,16 @@ function renderDetail(d) {
   $('d-eyebrow').textContent = `${TYPES[q.type] || words(q.type)} · ${waiting ? `waiting ${minutes(q.waitingMinutes)}` : words(q.status)}`;
   $('d-title').textContent = q.type === 'LATE_CHECKOUT'
     ? `${q.guestName} asks to check out at ${q.requestedTime}`
-    : `${q.guestName}: ${q.details}`;
+    : q.type === 'HOUSEKEEPING' ? `${q.guestName}: ${words(q.details)}`
+    : `${TYPES[q.type]} for ${q.guestName}${q.requestedTime ? ` at ${q.requestedTime}` : ''}`;
+  $('d-words').hidden = q.type === 'LATE_CHECKOUT' || q.type === 'HOUSEKEEPING' || !q.details;
+  $('d-words-text').textContent = q.details || '';
   $('d-meta').textContent = [`Room ${q.roomNumber}`, d.roomType, `departure ${d.departureRelative}`,
     d.breakfastIncluded ? 'breakfast included' : 'no breakfast', d.channel, d.ratePlan,
     d.price ? `price ${d.price}` : null, q.vip ? 'VIP' : null].filter(Boolean).join(' · ');
-  $('d-checks').replaceChildren(...d.checks.map(c => el('li', {}, icon(c.ok), c.label)));
+  $('d-checks').replaceChildren(...d.checks.map(c => c.info
+    ? el('li', { class: 'info' }, el('span', { class: 'info-icon', 'aria-hidden': 'true' }, 'i'), c.label)
+    : el('li', {}, icon(c.ok), c.label)));
   $('d-rule').textContent = `Rule: ${d.rule} · request #${q.id}`;
   $('d-actions').hidden = !waiting;
   if (!waiting) {
@@ -338,6 +348,16 @@ $('e-send').addEventListener('click', () => escalationAction('reply', { text: $(
 $('e-handled').addEventListener('click', () => escalationAction('handled', null));
 $('backdrop').addEventListener('click', closeDetail);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && (!$('drawer').hidden || !$('esc-drawer').hidden)) closeDetail(); });
+
+$('signout').addEventListener('click', async () => {
+  await fetch('/dashboard/api/logout', { method: 'POST' }).catch(() => {});
+  location.replace('/dashboard/login.html');
+});
+
+api('/dashboard/api/me').then(me => {
+  $('me').textContent = me.user;
+  $('signout').hidden = !me.loginEnabled;
+}).catch(() => {});
 
 refresh();
 setInterval(refresh, REFRESH_MS);

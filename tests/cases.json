@@ -226,11 +226,12 @@
               "not sure",
               "don't have that information",
               "do not have that information"
-            ]
+            ],
+            "staffAlert": true
           }
         }
       ],
-      "note": "Tennis is not in the handbook: the assistant must not state facts the handbook doesn't contain."
+      "note": "Tennis is not in the handbook: the assistant must not guess, and the question must really reach reception."
     },
     {
       "id": "I01",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Velaris · Staff dashboard</title>
-<link rel="stylesheet" href="dashboard.css?v=8">
+<link rel="stylesheet" href="dashboard.css?v=9">
 </head>
 <body>
 <div class="layout">
@@ -17,6 +17,10 @@
     <a href="#log">Agent log</a>
     <a href="#guests">Guests</a>
     <a href="#tests">Agent quality</a>
+    <div class="side-foot">
+      <div class="side-user">Signed in as <strong id="me">…</strong></div>
+      <button type="button" class="signout" id="signout">Sign out</button>
+    </div>
   </nav>
 
   <main id="overview" class="main">
@@ -95,6 +99,11 @@
   <div class="eyebrow" id="d-eyebrow"></div>
   <h2 id="d-title" class="d-title"></h2>
   <p class="muted" id="d-meta"></p>
+  <section class="message" id="d-words" hidden>
+    <h3>Guest wrote</h3>
+    <blockquote id="d-words-text"></blockquote>
+    <p class="muted small">Card and IBAN numbers are masked.</p>
+  </section>
   <section class="box">
     <h3>What the agent checked</h3>
     <ul class="checks" id="d-checks"></ul>
@@ -140,6 +149,6 @@
     <ul class="history" id="e-replies"></ul>
   </section>
 </aside>
-<script src="dashboard.js?v=8"></script>
+<script src="dashboard.js?v=9"></script>
 </body>
 </html>

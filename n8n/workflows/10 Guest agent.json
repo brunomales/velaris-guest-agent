@@ -15,9 +15,9 @@
         -2448,
         -320
       ],
-      "id": "8041793a-c9db-471a-b77c-21267a1c1155",
+      "id": "ce9be164-ff47-4cb0-bc63-ad14dfe8fa30",
       "name": "Telegram Trigger",
-      "webhookId": "37ed1435-e3b9-4596-ae21-771e269028c2",
+      "webhookId": "5cb339fe-e8ad-4be7-ba44-9588af550d0c",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -35,7 +35,7 @@
         -2240,
         -320
       ],
-      "id": "772b6312-9d05-4822-bc8a-fc9bfaa2302d",
+      "id": "cbb1cf06-a3eb-4414-a440-ea349a8cdd40",
       "name": "Normalize"
     },
     {
@@ -49,7 +49,7 @@
         -2048,
         -320
       ],
-      "id": "b7c14522-ae10-42a9-a287-1020188adf17",
+      "id": "5262fc48-b1a9-43f9-ad24-1a8a84434533",
       "name": "Kind"
     },
     {
@@ -68,7 +68,7 @@
         -1824,
         -624
       ],
-      "id": "865722a9-c21e-411c-92bc-0920c98370d4",
+      "id": "8c411600-7644-43ee-8606-d258d4f9596d",
       "name": "Reset session",
       "retryOnFail": true,
       "maxTries": 3,
@@ -101,7 +101,7 @@
         -1600,
         -624
       ],
-      "id": "255bc899-a70d-464f-9d57-520f6fe51d96",
+      "id": "d14c774a-06e2-48bd-b4a5-37f60cfd3ac7",
       "name": "Reset reply"
     },
     {
@@ -119,7 +119,7 @@
         -1824,
         -272
       ],
-      "id": "0d3a2777-53f6-41dd-95f1-93c90ce9453f",
+      "id": "bad8baaf-508b-4a5f-b544-7c3af8257d6f",
       "name": "Triage",
       "retryOnFail": true,
       "maxTries": 3,
@@ -140,7 +140,7 @@
         -1888,
         -80
       ],
-      "id": "39add500-7faf-4ee8-9aec-b064c7bdfe51",
+      "id": "dd808d8d-016d-45a5-822e-b6828fb363f0",
       "name": "Triage model",
       "credentials": {
         "ollamaApi": {
@@ -159,7 +159,7 @@
         -1520,
         -272
       ],
-      "id": "33c52777-c42a-4e88-ad8e-7352dd6df150",
+      "id": "86767e64-ceef-424e-a3e7-6db5e2124310",
       "name": "Parse triage"
     },
     {
@@ -181,7 +181,7 @@
         -1328,
         -272
       ],
-      "id": "5532ae7f-f22a-4569-b5ef-c9d3ac4e5945",
+      "id": "0bc5983d-6f1e-4896-9a5c-d2672e188a24",
       "name": "Identify",
       "retryOnFail": true,
       "maxTries": 3,
@@ -209,7 +209,7 @@
         -1120,
         -272
       ],
-      "id": "ecf67a81-8c64-40f9-b686-4553fe55449b",
+      "id": "fccdbbbb-af26-4d18-8e2c-a4d4ba0802c2",
       "name": "Get policy",
       "retryOnFail": true,
       "maxTries": 3,
@@ -232,7 +232,7 @@
         -928,
         -272
       ],
-      "id": "2ef93d91-30b4-4292-b9d1-d07158e8f1db",
+      "id": "13361bf3-1dc2-4d30-b40b-7506d70d909f",
       "name": "Decide"
     },
     {
@@ -243,7 +243,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ conversationId: $('Normalize').first().json.conversationId, reservationId: $json.reservationId, intent: $json.intent, policyAction: $json.policyAction, category: $json.category, decision: $json.decision, manipulation: $json.manipulation, staffAlert: !!$json.staffAlert, urgent: !!($json.staffAlert && $json.staffAlert.urgent) }) }}",
+        "jsonBody": "={{ JSON.stringify({ conversationId: $('Normalize').first().json.conversationId, reservationId: $json.reservationId, intent: $json.intent, policyAction: $json.policyAction, category: $json.category, decision: $json.decision, manipulation: $json.manipulation, staffAlert: !!$json.staffAlert, urgent: !!($json.staffAlert && $json.staffAlert.urgent), message: $json.staffAlert ? ($json.question || $('Normalize').first().json.text) : null }) }}",
         "options": {
           "timeout": 5000
         }
@@ -254,7 +254,7 @@
         -720,
         -272
       ],
-      "id": "6e99f59f-1b04-441d-906c-ee65ec2d01d3",
+      "id": "10bd871c-1472-43a0-b76a-f3ca9046d2f9",
       "name": "Log decision",
       "retryOnFail": true,
       "maxTries": 3,
@@ -279,7 +279,7 @@
         -528,
         -272
       ],
-      "id": "94dc1792-2cfc-42a1-8f68-c536578f8e0d",
+      "id": "2a010f59-8ce2-4261-91b8-f909317c7642",
       "name": "Route"
     },
     {
@@ -297,7 +297,7 @@
         -288,
         -624
       ],
-      "id": "af823d8d-ab99-4899-8f95-7add29d21c0e",
+      "id": "b63c9afb-6c0a-40e0-a21f-e20b5e3795d3",
       "name": "Get handbook",
       "retryOnFail": true,
       "maxTries": 3,
@@ -325,7 +325,7 @@
         -64,
         -624
       ],
-      "id": "45b0159b-a283-40a6-a1f6-a0a77c8ce5ef",
+      "id": "22129d97-1a47-4a81-b192-6998173bf68f",
       "name": "Answer",
       "retryOnFail": true,
       "maxTries": 3,
@@ -346,7 +346,7 @@
         -128,
         -416
       ],
-      "id": "cf88a2f6-b11f-4ede-a37a-fcf724b14c24",
+      "id": "dac0dc9b-0e5e-436d-836e-2a5c76185b79",
       "name": "Answer model",
       "credentials": {
         "ollamaApi": {
@@ -370,7 +370,7 @@
         -288,
         -320
       ],
-      "id": "90d644dd-6530-4b76-8f0a-735ed5af15cc",
+      "id": "009cd2cc-b889-400f-9a4f-145e39927b2c",
       "name": "Get reservation",
       "retryOnFail": true,
       "maxTries": 3,
@@ -398,7 +398,7 @@
         -64,
         -320
       ],
-      "id": "e253cfb1-ab79-4b00-83f1-be6bfdb0a6d0",
+      "id": "35acdb32-b5d0-4064-88f5-5cdbdbd454ae",
       "name": "Answer reservation",
       "retryOnFail": true,
       "maxTries": 3,
@@ -439,7 +439,7 @@
         -288,
         16
       ],
-      "id": "9fac4a55-bf8e-467c-bbe3-514e0239f6ce",
+      "id": "1219af1f-bef0-4d8a-a145-bbe889b11831",
       "name": "Create housekeeping request",
       "retryOnFail": true,
       "maxTries": 3,
@@ -486,7 +486,7 @@
         -288,
         224
       ],
-      "id": "7ce581d5-191a-49ea-b031-fba072221b74",
+      "id": "3abdb73b-d593-496a-87d9-8bfe70e41cff",
       "name": "Create late checkout request",
       "retryOnFail": true,
       "maxTries": 3,
@@ -509,7 +509,7 @@
         -48,
         128
       ],
-      "id": "1a3744f3-36f4-4632-92db-f34a92f9a7d2",
+      "id": "69491c72-bf43-48bc-b44c-8fe86c571f4a",
       "name": "After action"
     },
     {
@@ -526,9 +526,9 @@
         528,
         -272
       ],
-      "id": "dddb0456-dd11-4b3b-b15b-3375dd28dc6b",
+      "id": "67f12f84-6bd2-49fc-b2bc-ada60ffc1d83",
       "name": "Send reply",
-      "webhookId": "5bcc3c12-4d45-4261-9b0d-bf012ed571db",
+      "webhookId": "ec361b60-9c39-4039-9af0-d408041c8384",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -546,7 +546,7 @@
         320,
         128
       ],
-      "id": "b86e2634-e50e-4bdf-ab9c-54a24233bafb",
+      "id": "21fc7daa-af5c-4972-a07f-740d3cf9614a",
       "name": "Prepare staff alert"
     },
     {
@@ -561,7 +561,7 @@
         528,
         128
       ],
-      "id": "7ed1000f-bbdb-485e-bf5f-5b9bcc23823c",
+      "id": "93c28ad3-6f70-4de0-80f0-2a797de12cee",
       "name": "Alert staff?"
     },
     {
@@ -579,9 +579,9 @@
         768,
         48
       ],
-      "id": "ab24c1e9-4c59-45ad-b0bb-eb60a3aef4bf",
+      "id": "e9b62130-a744-4c03-8ca2-f832dd83e264",
       "name": "Alert staff",
-      "webhookId": "31860968-fd9d-4b02-bbc0-46a788690527",
+      "webhookId": "e7189a9f-9187-422f-a3ed-4099a8b73283",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -627,9 +627,9 @@
         768,
         240
       ],
-      "id": "711ae621-0668-4287-9a82-a9b562b115f4",
+      "id": "8a6623c8-6415-435e-93d5-33cf9189a288",
       "name": "Ask staff to approve",
-      "webhookId": "3aec47ed-c9ca-404d-8947-d215dbd75ebd",
+      "webhookId": "24e93ae9-ef98-45ea-ae43-b416a24d54f0",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -647,7 +647,7 @@
         -1824,
         384
       ],
-      "id": "903a37e3-1c0f-49ba-b840-e52af546e47c",
+      "id": "dcadcffe-5796-4b59-b813-8491ab8290e3",
       "name": "Check staff click"
     },
     {
@@ -662,7 +662,7 @@
         -1600,
         384
       ],
-      "id": "fb832026-d658-477f-9d77-3e20a0343196",
+      "id": "59baa987-fae8-4858-92eb-d664718d40c9",
       "name": "Valid click?"
     },
     {
@@ -689,7 +689,7 @@
         -1392,
         320
       ],
-      "id": "617e34a9-a48e-463a-bb8a-98381bc75e11",
+      "id": "8f5fc280-6e59-4d2b-88cb-0e6b78130657",
       "name": "Approve or reject",
       "retryOnFail": true,
       "maxTries": 3,
@@ -711,7 +711,7 @@
         -1168,
         320
       ],
-      "id": "0c93aa2c-ef8b-49e3-8e1e-6fffbb2b3cc7",
+      "id": "2346d24c-4a0a-4869-8908-32ee42915569",
       "name": "Prepare notifications"
     },
     {
@@ -728,9 +728,9 @@
         -944,
         320
       ],
-      "id": "ff81be11-4636-47de-86de-b821299e1815",
+      "id": "524df480-46bd-4c8d-b709-2bbbe2753276",
       "name": "Answer staff click",
-      "webhookId": "e8de2afa-ea15-43e3-943e-ef25347410aa",
+      "webhookId": "f7ed633e-75c2-451b-9787-ca55bf9985ca",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -754,9 +754,9 @@
         -720,
         320
       ],
-      "id": "712621e8-c2c9-405b-a916-48e877811c92",
+      "id": "214f580a-cffa-445a-bc00-2d2b3387f96f",
       "name": "Update staff message",
-      "webhookId": "6fde1c3f-cc16-48bc-b3c4-903706a26a91",
+      "webhookId": "0bdd39b0-dda9-4dcd-92b6-21e5d27515d4",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -776,7 +776,7 @@
         -512,
         320
       ],
-      "id": "1809b263-2c03-4659-b861-b6425fb97acb",
+      "id": "9d4b7d86-5cce-4d2b-b80e-3f3c80f26387",
       "name": "Tell guest?"
     },
     {
@@ -793,9 +793,9 @@
         -288,
         288
       ],
-      "id": "d0a7fd73-8ad7-43ca-860d-0de804b0e53d",
+      "id": "5b1e0bb9-cfb1-4c60-836b-f662569901e4",
       "name": "Notify guest",
-      "webhookId": "5612f064-9930-424b-a110-6f11e0aea442",
+      "webhookId": "661f9e2e-bc05-48e8-9f5a-96013db2a023",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -823,7 +823,7 @@
         -1600,
         -800
       ],
-      "id": "116a8ce6-8c91-497a-b08b-f523c7844b10",
+      "id": "153ca61c-71bd-4bf2-abee-92527fa3795d",
       "name": "No text reply"
     },
     {
@@ -836,7 +836,7 @@
         320,
         480
       ],
-      "id": "2b1534c3-d213-4140-a4cf-a40b7075655d",
+      "id": "bdb0abc9-1bdd-44d0-aadf-8752afdd89c2",
       "name": "Technical problem"
     },
     {
@@ -850,9 +850,9 @@
         -1824,
         -512
       ],
-      "id": "1965c07e-ee5b-4a72-88a4-9f3915ec1560",
+      "id": "88658e02-74b9-419b-aa30-1b2b5a50b80b",
       "name": "Typing",
-      "webhookId": "bb519823-cb70-4629-9d0e-c2add3a452fd",
+      "webhookId": "8b942d9d-34a3-44c5-b423-889bc1d3c6c5",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -873,9 +873,9 @@
         -288,
         -832
       ],
-      "id": "4c966c6a-7df2-4bbc-ac5b-578aee3f1591",
+      "id": "b3f927c6-cf43-45b5-916d-597273899422",
       "name": "Typing again",
-      "webhookId": "3339dc31-dcb7-4bef-8982-9008e7f87b46",
+      "webhookId": "275ffaab-5f51-4f61-a05d-47ea19a80e70",
       "credentials": {
         "telegramApi": {
           "id": "NyJYSIzAe4Evhuw8",
@@ -899,9 +899,9 @@
         -2448,
         -544
       ],
-      "id": "9c22c66d-dd1a-47f6-a4c0-e4285ce4239e",
+      "id": "583219fe-319d-4f94-9d65-90651801f54a",
       "name": "Test webhook",
-      "webhookId": "615a0d37-c5c6-44a7-9db9-20a195891229",
+      "webhookId": "e6cbf386-885d-4b2a-a14f-b31cfe039c62",
       "credentials": {
         "httpHeaderAuth": {
           "id": "AuDJ4Aw0ON7IKzJT",
@@ -922,7 +922,7 @@
         320,
         -272
       ],
-      "id": "bf911a65-fcb8-4350-b7bd-71d5c2aa0eef",
+      "id": "5a14222d-e076-4db4-bea8-937c1b8de594",
       "name": "Reply to?",
       "notes": "0 = Telegram (real guests), 1 = test runner"
     },
@@ -936,7 +936,7 @@
         528,
         -96
       ],
-      "id": "420232f2-004c-4429-add5-41996fc4dd78",
+      "id": "6230fe36-a3fc-49d3-a1e7-3841ceff51c5",
       "name": "Test result"
     },
     {
@@ -951,7 +951,7 @@
         736,
         -96
       ],
-      "id": "64abab6e-9766-4212-9de8-8bb3c9d1f2fa",
+      "id": "61cdc43b-c045-4f0e-8e11-3840db80d941",
       "name": "Respond to test"
     },
     {
@@ -966,7 +966,7 @@
         96,
         -176
       ],
-      "id": "e9662f39-c27b-43cd-9ab3-b813d3251900",
+      "id": "65c06c3b-aef3-4c17-9009-1ca84d4ae1af",
       "name": "Answer model (DeepSeek)",
       "credentials": {
         "deepSeekApi": {
@@ -987,7 +987,7 @@
         -1792,
         32
       ],
-      "id": "e05da086-6750-420b-9fa0-b550b3cdd548",
+      "id": "8de8512b-2ec9-4bfb-9591-ffe0398b5e61",
       "name": "Triage model (DeepSeek)",
       "credentials": {
         "deepSeekApi": {
@@ -1563,7 +1563,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "657b7c07-f83d-4ccd-bbe8-a0d0c406f6dc",
+  "versionId": "619d78f7-facf-4d87-b88a-63f0241e38bd",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "3d1c17d9e333203a90696b894f6406d82573c0005da5c44265b7fe9006d96f01"

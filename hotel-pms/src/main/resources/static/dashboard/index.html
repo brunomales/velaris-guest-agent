@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Velaris · Staff dashboard</title>
-<link rel="stylesheet" href="dashboard.css?v=6">
+<link rel="stylesheet" href="dashboard.css?v=7">
 </head>
 <body>
 <div class="layout">
@@ -110,7 +110,12 @@
   <div class="eyebrow red-eyebrow" id="e-eyebrow"></div>
   <h2 id="e-title" class="d-title"></h2>
   <p class="muted" id="e-meta"></p>
-  <p class="info">The guest's message is not stored here. Read it in the Telegram staff group, then reply or close the item.</p>
+  <section class="message" id="e-message-box">
+    <h3>Guest wrote</h3>
+    <blockquote id="e-message"></blockquote>
+    <p class="muted small" id="e-message-note"></p>
+  </section>
+  <p class="info" id="e-no-message">The guest's message is not available here (messages are kept for 30 days). Read it in the Telegram staff group if needed.</p>
   <section id="e-actions" class="actions">
     <label for="e-text" class="label">Reply to the guest</label>
     <textarea id="e-text" rows="4" maxlength="1000" placeholder="For example: A colleague is on the way to your room."></textarea>
@@ -126,6 +131,6 @@
     <ul class="history" id="e-replies"></ul>
   </section>
 </aside>
-<script src="dashboard.js?v=6"></script>
+<script src="dashboard.js?v=7"></script>
 </body>
 </html>

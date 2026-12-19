@@ -97,7 +97,9 @@ public final class DashboardViews {
             String roomNumber,
             boolean vip,
             boolean handled,
-            List<StaffReply> replies) {
+            List<StaffReply> replies,
+            String guestMessage,
+            Instant messageExpiresAt) {
     }
 
     public record StaffReply(Instant time, String by, String text, boolean delivered) {

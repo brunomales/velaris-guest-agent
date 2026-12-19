@@ -78,6 +78,8 @@ textarea{font:inherit;font-size:14px;border:1px solid #D5DAE1;border-radius:10px
 .respond:hover{background:#9C3424}
 tr.clickable-red{cursor:pointer}tr.clickable-red:hover td{background:#FFF5F3}
 .red-eyebrow{color:#A12B2B}
+.message blockquote{margin:0;font-size:16px;line-height:1.5;color:#14181F;background:#F7F9FB;border:1px solid #D6DDE6;border-radius:10px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.message .muted{margin-top:8px}
 .info{margin:0;font-size:13px;color:#3D4654;background:#EEF2F6;border-radius:8px;padding:10px 12px}.reject{color:#A12B2B;background:#fff;border:1px solid #E3C4C4}
 .result{margin:0;font-size:14px;font-weight:600;min-height:20px}.result.ok{color:#1E6B3A}.result.err{color:#A12B2B}
 .history{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px;color:#5B6472}

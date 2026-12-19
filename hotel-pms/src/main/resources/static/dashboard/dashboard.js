@@ -269,6 +269,14 @@ function renderEscalation(d) {
   $('e-meta').textContent = [e.reservationId, d.vip ? 'VIP' : null, `conversation ${e.conversation || ''}`, `rule ${e.category || ''}`]
     .filter(Boolean).join(' · ');
   $('e-actions').hidden = d.handled;
+  const hasMessage = Boolean(d.guestMessage);
+  $('e-message-box').hidden = !hasMessage;
+  $('e-no-message').hidden = hasMessage;
+  if (hasMessage) {
+    $('e-message').textContent = d.guestMessage;
+    $('e-message-note').textContent = `Card and IBAN numbers are masked. Kept until ${new Date(d.messageExpiresAt)
+      .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ })}, then deleted automatically.`;
+  }
   $('e-replies').replaceChildren(...(d.replies.length
     ? d.replies.map(r => el('li', {}, `${time(r.time)} · ${String(r.by).replace(/^staff:/, '')}: ${r.text}${r.delivered ? '' : ' (not delivered)'}`))
     : [el('li', {}, 'No replies yet.')]));

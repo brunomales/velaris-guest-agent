@@ -29,9 +29,9 @@ public class AuditService {
      * the record of the rejected attempt is still kept.
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void record(String actor, String action, String reservationId, Long requestId,
-                       String outcome, String details) {
-        auditEntries.save(new AuditEntry(Instant.now(clock), actor, action, reservationId,
+    public AuditEntry record(String actor, String action, String reservationId, Long requestId,
+                             String outcome, String details) {
+        return auditEntries.save(new AuditEntry(Instant.now(clock), actor, action, reservationId,
                 requestId, outcome, details));
     }
 }

@@ -18,10 +18,12 @@ import com.velaris.pms.dashboard.DashboardViews.EscalationResult;
 import com.velaris.pms.dashboard.DashboardViews.LogItem;
 import com.velaris.pms.dashboard.DashboardViews.StaffReply;
 import com.velaris.pms.domain.AuditEntry;
+import com.velaris.pms.domain.GuestMessage;
 import com.velaris.pms.repository.AuditEntryRepository;
 import com.velaris.pms.repository.ReservationRepository;
 import com.velaris.pms.service.AuditService;
 import com.velaris.pms.service.BusinessRuleException;
+import com.velaris.pms.service.GuestMessageService;
 
 /**
  * Items the agent passed to staff (complaints, emergencies, requests it may not handle).
@@ -41,14 +43,17 @@ public class EscalationService {
     private final ReservationRepository reservations;
     private final AuditService audit;
     private final GuestNotifier notifier;
+    private final GuestMessageService guestMessages;
     private final Clock clock;
 
     public EscalationService(AuditEntryRepository auditEntries, ReservationRepository reservations,
-                             AuditService audit, GuestNotifier notifier, Clock clock) {
+                             AuditService audit, GuestNotifier notifier, GuestMessageService guestMessages,
+                             Clock clock) {
         this.auditEntries = auditEntries;
         this.reservations = reservations;
         this.audit = audit;
         this.notifier = notifier;
+        this.guestMessages = guestMessages;
         this.clock = clock;
     }
 
@@ -95,7 +100,9 @@ public class EscalationService {
                 reservation == null ? null : reservation.getGuest().getFirstName() + " " + reservation.getGuest().getLastName(),
                 reservation == null ? null : reservation.getRoom().getNumber(),
                 reservation != null && reservation.getGuest().isVip(),
-                handled, replies);
+                handled, replies,
+                guestMessages.find(auditId).map(GuestMessage::getText).orElse(null),
+                guestMessages.find(auditId).map(GuestMessage::getExpiresAt).orElse(null));
     }
 
     /** Sends the staff reply to the guest through n8n; optionally marks the item as handled. */

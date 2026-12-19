@@ -40,6 +40,7 @@ services:
       - NOTIFY_KEY=${NOTIFY_KEY}
       - N8N_NOTIFY_URL=http://n8n:5678/webhook/velaris-notify
       - TEST_RESULTS_DIR=/app/test-results
+      - MCP_KEY=${MCP_KEY}
     volumes:
       - ./knowledge-base:/app/knowledge-base:ro
       - ./policy:/app/policy:ro

@@ -229,7 +229,8 @@ public class DashboardService {
                 Math.max(0, Duration.between(q.getCreatedAt(), now).toMinutes()),
                 q.getDecidedBy(),
                 q.getDecidedAt(),
-                q.getDecisionNote());
+                q.getDecisionNote(),
+                source(q.getConversationId()));
     }
 
     /** Agent decisions keep their details as "key=value, key=value"; the conversation ID is shortened. */
@@ -290,6 +291,14 @@ public class DashboardService {
             return conversationId;
         }
         return conversationId.substring(0, 3) + "…" + conversationId.substring(conversationId.length() - 4);
+    }
+
+    /** Where the request came from: the Telegram agent, another agent through MCP, or unknown. */
+    static String source(String conversationId) {
+        if (conversationId == null) {
+            return "unknown";
+        }
+        return conversationId.startsWith("tg-") ? "telegram" : conversationId.equals("mcp") ? "mcp" : "other";
     }
 
     /** "today", "tomorrow", "yesterday", "in 3 days", "3 days ago". */

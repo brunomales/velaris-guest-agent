@@ -42,7 +42,8 @@ public final class DashboardViews {
             long waitingMinutes,
             String decidedBy,
             Instant decidedAt,
-            String decisionNote) {
+            String decisionNote,
+            String source) {
     }
 
     /** One audit entry. For agent decisions the intent and policy category are taken out of the details. */

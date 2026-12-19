@@ -102,7 +102,7 @@ function renderOverview(o) {
   attention('staff', 'staff-chip', o.passedToStaff.length);
 
   fill($('pending-body'), o.pending.map(q => el('tr', { class: 'clickable', onclick: () => openDetail(q.id) },
-    el('td', {}, el('strong', {}, TYPES[q.type] || words(q.type))),
+    el('td', {}, el('strong', {}, TYPES[q.type] || words(q.type)), q.source === 'mcp' ? el('span', { class: 'src' }, 'via MCP') : null),
     el('td', {}, `${q.guestName} · room ${q.roomNumber}`, q.vip ? el('span', { class: 'vip' }, 'VIP') : null),
     el('td', {}, q.type === 'LATE_CHECKOUT' ? q.details : `${q.requestedTime ? `at ${q.requestedTime} · ` : ''}${(q.details || '').slice(0, 70)}${(q.details || '').length > 70 ? '…' : ''}`),
     el('td', {}, minutes(q.waitingMinutes)),
@@ -231,7 +231,8 @@ function renderDetail(d) {
   $('d-words-text').textContent = q.details || '';
   $('d-meta').textContent = [`Room ${q.roomNumber}`, d.roomType, `departure ${d.departureRelative}`,
     d.breakfastIncluded ? 'breakfast included' : 'no breakfast', d.channel, d.ratePlan,
-    d.price ? `price ${d.price}` : null, q.vip ? 'VIP' : null].filter(Boolean).join(' · ');
+    d.price ? `price ${d.price}` : null, q.vip ? 'VIP' : null,
+    q.source === 'mcp' ? 'requested by another AI agent through MCP' : null].filter(Boolean).join(' · ');
   $('d-checks').replaceChildren(...d.checks.map(c => c.info
     ? el('li', { class: 'info' }, el('span', { class: 'info-icon', 'aria-hidden': 'true' }, 'i'), c.label)
     : el('li', {}, icon(c.ok), c.label)));
@@ -252,9 +253,13 @@ async function decide(action) {
     const r = await api(`/dashboard/api/requests/${id}/${action}`, {
       method: 'POST', body: JSON.stringify({ note: $('d-note').value.trim() || null }),
     });
-    renderDetail(await api(`/dashboard/api/requests/${id}`));
-    $('d-result').className = r.guestNotified ? 'result ok' : 'result err';
-    $('d-result').textContent = `${words(r.status)}. ${r.guestNotified ? 'The guest was told in Telegram.' : 'The guest could NOT be told automatically: please contact them.'}`;
+    const d = await api(`/dashboard/api/requests/${id}`);
+    renderDetail(d);
+    const viaMcp = d && d.request && d.request.source === 'mcp';
+    $('d-result').className = r.guestNotified || viaMcp ? 'result ok' : 'result err';
+    $('d-result').textContent = `${words(r.status)}. ${r.guestNotified ? 'The guest was told in Telegram.'
+      : viaMcp ? "The guest's agent sees the decision when it checks the request (MCP)."
+      : 'The guest could NOT be told automatically: please contact them.'}`;
     refresh();
   } catch (e) {
     $('d-result').className = 'result err';

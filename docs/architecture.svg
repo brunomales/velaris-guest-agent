@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 412" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="760" height="412" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a8f98"/></marker>
+  </defs>
+  <text x="24" y="30" font-size="15" font-weight="600" fill="#1f2328">Two entry points, one set of hotel rules in code</text>
+  <rect x="440" y="52" width="296" height="336" rx="8" fill="none" stroke="#8a8f98" stroke-dasharray="4 4"/>
+  <text x="456" y="76" font-weight="600" fill="#1f2328">hotel-pms (Java, Spring Boot)</text>
+  <g fill="none" stroke="#8a8f98" stroke-width="1.25">
+    <path d="M184 142H232" marker-end="url(#a)"/>
+    <path d="M320 120V92" marker-end="url(#a)" marker-start="url(#a)"/>
+    <path d="M408 142H596" marker-end="url(#a)"/>
+    <path d="M184 202H456" marker-end="url(#a)"/>
+    <path d="M658 164V248" marker-end="url(#a)"/>
+    <path d="M518 224V248" marker-end="url(#a)"/>
+    <path d="M588 312V328" marker-end="url(#a)" marker-start="url(#a)"/>
+    <path d="M408 350H456" marker-end="url(#a)"/>
+  </g>
+  <g fill="none" stroke="#8a8f98" stroke-width="1.25">
+    <rect x="24" y="120" width="160" height="44" rx="8"/>
+    <rect x="24" y="180" width="160" height="44" rx="8"/>
+    <rect x="232" y="52" width="176" height="40" rx="8"/>
+    <rect x="232" y="120" width="176" height="44" rx="8"/>
+    <rect x="232" y="328" width="176" height="44" rx="8"/>
+    <rect x="596" y="120" width="124" height="44" rx="8"/>
+    <rect x="456" y="180" width="124" height="44" rx="8"/>
+    <rect x="456" y="328" width="264" height="44" rx="8"/>
+  </g>
+  <rect x="456" y="248" width="264" height="64" rx="8" fill="#ddeafb" stroke="#2f6fd6" stroke-width="2"/>
+  <g fill="#1f2328" text-anchor="middle">
+    <text x="104" y="146">Guest on Telegram</text>
+    <text x="104" y="206">External AI agent</text>
+    <text x="320" y="76">LLM (DeepSeek)</text>
+    <text x="320" y="146">n8n workflow</text>
+    <text x="320" y="354">Hotel staff</text>
+    <text x="658" y="146">REST API</text>
+    <text x="518" y="206">MCP server</text>
+    <text x="588" y="274" font-weight="600">Rules, identity, audit log</text>
+    <text x="588" y="354">Staff dashboard</text>
+  </g>
+  <g fill="#57606a" text-anchor="middle" font-size="11.5">
+    <text x="208" y="134">ngrok</text>
+    <text x="320" y="194">MCP (Streamable HTTP)</text>
+    <text x="588" y="296">same code for both entry points</text>
+  </g>
+</svg>

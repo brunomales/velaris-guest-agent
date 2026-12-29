@@ -6,7 +6,7 @@ anything that needs a decision is **approved by a person** on the staff dashboar
 
 > All hotel data, guests and bookings in this project are fictional.
 
-**Demo video:** _coming soon_
+**Demo video (3.5 min):** [youtu.be/O8JGBF8V_ZE](https://youtu.be/O8JGBF8V_ZE)
 
 ![Architecture](docs/architecture.svg)
 
